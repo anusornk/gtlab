@@ -1,0 +1,66 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+
+      - name: Install shiny into R's own library (so it is bundled)
+        shell: pwsh
+        run: |
+          Rscript -e "install.packages('shiny', lib = file.path(R.home(), 'library'), repos = 'https://cloud.r-project.org')"
+          Rscript -e "library(shiny); cat('shiny', as.character(packageVersion('shiny')), '\n')"
+
+      - name: Stage app and a copy of R
+        shell: pwsh
+        run: |
+          $rhome = (Rscript -e "cat(normalizePath(R.home(), winslash = '\\'))")
+          Write-Host "R_HOME = $rhome"
+          New-Item -ItemType Directory -Force build\app, build\R | Out-Null
+          Copy-Item app.R, launch.R, REFERENCES.md -Destination build\app
+          if (Test-Path README.md) { Copy-Item README.md -Destination build\app }
+          Copy-Item R, examples -Destination build\app -Recurse
+          Copy-Item "$rhome\*" -Destination build\R -Recurse
+          Remove-Item build\R\doc, build\R\tests -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem build\app\examples -Recurse -Filter report.txt | Remove-Item -Force
+          "{0:N0} MB staged" -f ((Get-ChildItem build -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+
+      - name: Smoke test the bundled copy (starts the app and requests the page)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath build\R\bin\Rscript.exe -ArgumentList '-e', "shiny::runApp('build/app', port = 4599, launch.browser = FALSE)" -PassThru -RedirectStandardError err.log -RedirectStandardOutput out.log
+          $ok = $false
+          foreach ($i in 1..30) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-WebRequest http://127.0.0.1:4599 -UseBasicParsing; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          Get-Content err.log, out.log -ErrorAction SilentlyContinue
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "App did not start" }
+          Write-Host "App started and returned HTTP 200"
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.2 installer\gtlab.iss
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTLab-Setup
+          path: dist/GTLab-Setup.exe
