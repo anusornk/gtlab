@@ -1,0 +1,11 @@
+GTLab third-party notices
+
+GTLab's own code (app.R, R/, tests/, installer/ scripts, README) is (c) 2026 Anusorn Koedsri under CC BY-NC 4.0 (see LICENSE.txt).
+
+Components GTLab uses, each under its own licence, not relicensed by GTLab:
+- R (https://www.r-project.org/) - GNU GPL v2 or v3. The Windows installer bundles a portable copy of R; its licence text ships in the R folder (R\doc\COPYING). Source: https://cran.r-project.org/
+- shiny and its dependencies (https://cran.r-project.org/package=shiny) - GPL-3 / MIT, as stated by each package's DESCRIPTION file.
+
+Example data: sets 01-08 are adapted from Brennan (2001) and Rajaratnam et al.; guide_RC_sums_of_squares.dat comes from the EduG user guide. They keep the terms of their original sources. Sets 09-12 are simulated for this project.
+
+GTLab is independent of, and not affiliated with, the EduG software or its authors.

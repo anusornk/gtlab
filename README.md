@@ -1,4 +1,4 @@
-# GTLab: A Generalizability Theory Workbench for Mac
+# GTLab: A Generalizability Theory Workbench for Educational Measurement
 
 **Asst. Prof. Anusorn Koedsri**
 
@@ -74,3 +74,6 @@ Coef_G ใน P x I แบบ random เท่ากับ Cronbach's alpha, แ
 - ถ้าดีไซน์มี facet ที่ชื่อเป็นผู้ตรวจ (Raters, Judges, Method, Human, AI ฯลฯ) ซึ่ง crossed และมี ≥ 2 ระดับ หน้าผลลัพธ์จะแสดง correlation, ICC (absolute/consistency), exact/within-1 agreement, weighted kappa (เมื่อคะแนนเป็นจำนวนเต็มหมวดหมู่) และตารางรายข้อ
 - ช่วงความเชื่อมั่น 95% ของ Coef_G ด้วย bootstrap (สุ่มนักเรียน 500 ครั้ง) ปิดได้ใน Advanced options
 - ทั้งสองส่วนบันทึกอยู่ในรายงาน .txt ด้วย (ต้องรีสตาร์ทแอปหลังอัปเดตไฟล์)
+
+## ใบอนุญาต
+© 2026 Anusorn Koedsri — CC BY-NC 4.0 (ใช้ ดัดแปลง และแจกต่อได้เพื่อการศึกษา/วิจัยที่ไม่แสวงหากำไร โดยให้เครดิตและอ้างอิง) รายละเอียดใน `LICENSE.txt`

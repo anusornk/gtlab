@@ -8,7 +8,7 @@ AppId={{6F3C1B52-8D1A-4C77-9B54-2E0A7C5D1A01}
 AppName=GTLab
 AppVersion={#AppVersion}
 AppPublisher=Asst. Prof. Anusorn Koedsri
-AppComments=Generalizability Theory Workbench - re-implementation of EduG from the published method
+AppComments=Generalizability Theory Workbench for educational measurement - CC BY-NC 4.0; please cite
 DefaultDirName={localappdata}\Programs\GTLab
 DefaultGroupName=GTLab
 DisableProgramGroupPage=yes
@@ -21,6 +21,7 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName=GTLab
+LicenseFile=..\LICENSE.txt
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"

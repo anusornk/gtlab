@@ -1,4 +1,4 @@
-# GTLab: A Generalizability Theory Workbench for Mac
+# GTLab: A Generalizability Theory Workbench for Educational Measurement
 
 **Asst. Prof. Anusorn Koedsri**
 
@@ -6,7 +6,7 @@ Re-implementation EduG software from the published method (EduG User Guide, Card
 
 ## How to cite this software
 
-Koedsri, A. (2026). *GTLab: A Generalizability Theory Workbench for Mac* (Version 0.1.0) [Computer software].
+Koedsri, A. (2026). *GTLab: A generalizability theory workbench for educational measurement* (Version 0.1.2) [Computer software]. Sukhothai Thammathirat Open University.
 
 ## References
 

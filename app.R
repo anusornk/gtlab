@@ -1,4 +1,4 @@
-# GTLab: a Generalizability Theory workbench for Mac (Asst. Prof. Anusorn Koedsri)
+# GTLab: a Generalizability Theory workbench for educational measurement (Asst. Prof. Anusorn Koedsri)
 # Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan).
 # Run:  double-click Run-EduG.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
 library(shiny)
@@ -101,8 +101,9 @@ ui <- fluidPage(
       br(), br(), verbatimTextOutput("report"),
       conditionalPanel("output.has_plot", plotOutput("optplot", height = "420px"), downloadButton("dlplot", "Save plot (.png)"))),
     tabPanel("About & references", br(), h4(APP_FULL), p(strong("Author: "), APP_AUTHOR, tags$br(), APP_AFFIL), p(APP_DESC), p(tags$small(APP_NOTE)),
-      h4("How to cite this software"),
-      tags$p(style = "padding-left:2em; text-indent:-2em;", "Koedsri, A. (2026). ", tags$em(APP_FULL), paste0(" (Version ", APP_VERSION, ") [Computer software].")),
+      h4("How to cite"),
+      tags$p(style = "padding-left:2em; text-indent:-2em;", "Koedsri, A. (2026). ", tags$em(APP_TITLE_APA), paste0(" (Version ", APP_VERSION, ") [Computer software]. Sukhothai Thammathirat Open University.")),
+      h4("Licence and use"), lapply(APP_LICENSE, function(x) p(x)),
       h4("References"), refs_html())
   )
 )

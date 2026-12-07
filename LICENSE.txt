@@ -1,0 +1,17 @@
+GTLab: A Generalizability Theory Workbench for Educational Measurement
+Version 0.1.2
+
+Copyright (c) 2026 Anusorn Koedsri (Asst. Prof.), Office of Registration and Evaluation, Sukhothai Thammathirat Open University, Nonthaburi, Thailand.
+
+This work is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+You are free to share and adapt GTLab for non-commercial purposes, including teaching, education and research, under these terms:
+- Attribution: give appropriate credit, link to the licence, and indicate if changes were made. Please cite:
+
+  Koedsri, A. (2026). GTLab: A generalizability theory workbench for educational measurement (Version 0.1.2) [Computer software]. Sukhothai Thammathirat Open University.
+
+- NonCommercial: you may not use GTLab for commercial purposes without written permission from the author.
+
+GTLab is provided "as is", without warranty of any kind.
+Third-party components (R, shiny) remain under their own licences; see THIRD-PARTY-NOTICES.txt. Example data sets derived from Brennan (2001) and Rajaratnam et al. keep their original terms.

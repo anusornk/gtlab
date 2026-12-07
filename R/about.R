@@ -1,9 +1,17 @@
 # Branding, credits and APA 7th-edition reference list (single source for the app and REFERENCES.md)
 APP_NAME    <- "GTLab"
-APP_FULL    <- "GTLab: A Generalizability Theory Workbench for Mac"
+APP_FULL    <- "GTLab: A Generalizability Theory Workbench for Educational Measurement"
+APP_TITLE_APA <- "GTLab: A generalizability theory workbench for educational measurement"
 APP_AUTHOR  <- "Asst. Prof. Anusorn Koedsri"
-APP_VERSION <- "0.1.0"
+APP_AFFIL   <- "Office of Registration and Evaluation, Sukhothai Thammathirat Open University (STOU), Nonthaburi, Thailand"
+APP_VERSION <- "0.1.2"
 APP_DESC    <- "Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan)."
+APP_LICENSE <- c(
+  "Copyright \u00a9 2026 Anusorn Koedsri.",
+  "GTLab is licensed under the Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/",
+  "You may use, share and adapt GTLab for non-commercial purposes, including teaching, education and research, provided you give appropriate credit (please cite it, see 'How to cite'), link to the licence and indicate any changes.",
+  "Commercial use requires written permission from the author.",
+  "GTLab is provided \"as is\", without warranty of any kind. Third-party components (R, shiny) remain under their own licences, and example data sets derived from Brennan (2001) and Rajaratnam et al. keep their original terms.")
 APP_NOTE    <- "GTLab is an independent re-implementation written from published methods. It uses no code from the original EduG program and is not affiliated with the authors or distributors of EduG."
 
 # Each entry: plain text (APA 7) ; the part to italicise
@@ -24,8 +32,9 @@ refs_html <- function() lapply(APP_REFS, function(r)
   shiny::tags$p(style = "padding-left:2em; text-indent:-2em; margin-bottom:6px;", r[[1]], shiny::tags$em(r[[2]]), r[[3]]))
 
 citation_text <- function() paste0(
-  "Koedsri, A. (2026). ", APP_FULL, " (Version ", APP_VERSION, ") [Computer software].")
+  "Koedsri, A. (2026). ", APP_TITLE_APA, " (Version ", APP_VERSION, ") [Computer software]. Sukhothai Thammathirat Open University.")
 
 report_footer <- function() paste(c("", strrep("-", 70),
-  paste0(APP_FULL, " | Version ", APP_VERSION), paste0("Author: ", APP_AUTHOR), APP_DESC,
+  paste0(APP_FULL, " | Version ", APP_VERSION), paste0("Author: ", APP_AUTHOR), APP_AFFIL, APP_DESC,
+  "", APP_LICENSE, "", paste0("How to cite: ", citation_text()),
   "", "References (APA 7th edition)", refs_plain()), collapse = "\n")
