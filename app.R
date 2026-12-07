@@ -44,6 +44,7 @@ ui <- fluidPage(
   tags$head(tags$style(HTML(css))),
   titlePanel(div(h2(APP_FULL, style = "margin-bottom:2px;"),
                  div(APP_AUTHOR, style = "font-size:16px;"),
+                 div(APP_AFFIL, style = "font-size:14px; color:#444; font-weight:normal;"),
                  div(APP_DESC, style = "font-size:13px; color:#555; font-weight:normal;")), windowTitle = APP_NAME),
   uiOutput("banner"),
   tabsetPanel(id = "step", type = "pills",
@@ -99,7 +100,7 @@ ui <- fluidPage(
       downloadButton("dl", "Save report (.txt)"),
       br(), br(), verbatimTextOutput("report"),
       conditionalPanel("output.has_plot", plotOutput("optplot", height = "420px"), downloadButton("dlplot", "Save plot (.png)"))),
-    tabPanel("About & references", br(), h4(APP_FULL), p(strong("Author: "), APP_AUTHOR), p(APP_DESC), p(tags$small(APP_NOTE)),
+    tabPanel("About & references", br(), h4(APP_FULL), p(strong("Author: "), APP_AUTHOR, tags$br(), APP_AFFIL), p(APP_DESC), p(tags$small(APP_NOTE)),
       h4("How to cite this software"),
       tags$p(style = "padding-left:2em; text-indent:-2em;", "Koedsri, A. (2026). ", tags$em(APP_FULL), paste0(" (Version ", APP_VERSION, ") [Computer software].")),
       h4("References"), refs_html())
