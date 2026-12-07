@@ -1,0 +1,7 @@
+Build GTLab-Setup.exe on GitHub (no Windows PC needed)
+1. In your repository gtlab, upload ALL files of this folder (drag the files and folders from Finder into
+   "Add file > Upload files"; the "installer" folder must be included).
+2. Add file > Create new file. Name it exactly:   .github/workflows/build-windows.yml
+   Open installer/build-windows.yml, copy everything, paste it into the new file, press Commit.
+3. Open the Actions tab > "Build Windows installer" > Run workflow. Wait about 10-20 minutes.
+4. Open the finished run > Artifacts > GTLab-Setup > download, unzip, double-click GTLab-Setup.exe.

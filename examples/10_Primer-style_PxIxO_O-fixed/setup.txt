@@ -1,0 +1,8 @@
+title=Primer-style (simulated): p x i x o, Occasions fixed (2 of 2)
+design=Persons;P;20;INF|Items;I;6;INF|Occasions;O;2;2
+meas=P/IO
+lambda=
+opt=I=6|I=10|I=20
+gfac=
+means=
+note=SIMULATED data (seed fixed) in the style of Shavelson & Webb (1991), not their published data. Same data as 09; occasions treated as fixed.

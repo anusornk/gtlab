@@ -1,0 +1,37 @@
+Brennan synthetic 4: Px(R:T), differentiating Tasks (T/PR)
+==========================================================
+Observation & estimation design
+   Facet Label Observed Universe Status
+ Persons     P       10      INF random
+   Tasks     T        3        3  fixed
+  Raters   R:T        4      INF random
+
+Measurement design: T / PR
+
+Analysis of variance
+ Source       SS df      MS Random  Mixed Corrected  Pct     SE
+      P  92.6667  9 10.2963 0.4731 0.6597    0.6597 15.4 0.3856
+      T  48.2000  2 24.1000 0.3252 0.3252    0.2168  5.1 0.4380
+     PT  83.1333 18  4.6185 0.5596 0.5596    0.3730  8.7 0.3766
+    R:T  79.7000  9  8.8556 0.6475 0.6475    0.6475 15.1 0.3794
+   PR:T 192.8000 81  2.3802 2.3802 2.3802    2.3802 55.6 0.3695
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 0.0000   0.0000    0.0   0.0660   20.3
+      T 0.2168   0.0000    0.0   0.0000    0.0
+     PT 0.0000   0.0373   14.4   0.0373   11.5
+    R:T 0.0000   0.1619   62.6   0.1619   49.9
+   PR:T 0.0000   0.0595   23.0   0.0595   18.3
+
+Sum of variances    true = 0.2168   relative error = 0.2587   absolute error = 0.3247
+Standard deviation  relative = 0.5086   absolute = 0.5698
+Coef_G relative = 0.456    Coef_G absolute = 0.400
+Grand mean = 4.7500   sampling variance of grand mean = 0.1398   SE = 0.3738
+
+Means: T
+ T Mean Variance
+ 1 5.50   4.5000
+ 2 4.80   2.2600
+ 3 3.95   4.4475
+

@@ -1,0 +1,52 @@
+Brennan synthetic 4, Task 1 only: PxR (Raters random)
+=====================================================
+Observation & estimation design
+   Facet Label Observed Universe Status
+ Persons     P       10      INF random
+  Raters     R        4      INF random
+
+Measurement design: P / R
+
+Analysis of variance
+ Source      SS df      MS Random  Mixed Corrected  Pct     SE
+      P 95.5000  9 10.6111 1.9500 1.9500    1.9500 40.9 1.1461
+      R  8.6000  3  2.8667 0.0056 0.0056    0.0056  0.1 0.1958
+     PR 75.9000 27  2.8111 2.8111 2.8111    2.8111 59.0 0.7382
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 1.9500   0.0000    0.0   0.0000    0.0
+      R 0.0000   0.0000    0.0   0.0014    0.2
+     PR 0.0000   0.7028  100.0   0.7028   99.8
+
+Sum of variances    true = 1.9500   relative error = 0.7028   absolute error = 0.7042
+Standard deviation  relative = 0.8383   absolute = 0.8391
+Coef_G relative = 0.735    Coef_G absolute = 0.735
+Grand mean = 5.5000   sampling variance of grand mean = 0.2667   SE = 0.5164
+
+Optimization (D study)
+ Option n.P n.R Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs SD_rel SD_abs
+      1  10   2      0.581      0.581     1.95  1.4056  1.4083 1.1856 1.1867
+      2  10   4      0.735      0.735     1.95  0.7028  0.7042 0.8383 0.8391
+      3  10   8      0.847      0.847     1.95  0.3514  0.3521 0.5928 0.5934
+
+G-Facets analysis: facet R (coefficients when the level is excluded)
+ Level Relative Absolute
+     1    0.559    0.559
+     2    0.917    0.917
+     3    0.533    0.529
+     4    0.552    0.547
+
+Means: P
+  P Mean Variance
+  1 5.25   0.1875
+  2 6.50   4.7500
+  3 3.25   0.1875
+  4 5.00   2.0000
+  5 6.75   8.1875
+  6 3.75   0.6875
+  7 6.00   3.0000
+  8 6.25   1.6875
+  9 8.50   0.2500
+ 10 3.75   0.1875
+

@@ -1,0 +1,52 @@
+Primer-style (simulated): (p:s) x i, differentiating schools and persons
+========================================================================
+Observation & estimation design
+   Facet Label Observed Universe Status
+ Schools     S        8      INF random
+ Persons   P:S        6      INF random
+   Items     I        5      INF random
+
+Measurement design: SP / I
+
+Analysis of variance
+ Source       SS  df      MS Random  Mixed Corrected  Pct     SE
+      S 157.6292   7 22.5185 0.5980 0.5980    0.5980 26.5 0.3553
+      I  33.5667   4  8.3917 0.1502 0.1502    0.1502  6.6 0.1011
+    P:S 166.3667  40  4.1592 0.6792 0.6792    0.6792 30.0 0.1823
+     SI  33.1000  28  1.1821 0.0698 0.0698    0.0698  3.1 0.0528
+   PI:S 122.1333 160  0.7633 0.7633 0.7633    0.7633 33.8 0.0848
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      S 0.5980   0.0000    0.0   0.0000    0.0
+      I 0.0000   0.0000    0.0   0.0300   15.3
+    P:S 0.6792   0.0000    0.0   0.0000    0.0
+     SI 0.0000   0.0140    8.4   0.0140    7.1
+   PI:S 0.0000   0.1527   91.6   0.1527   77.6
+
+Sum of variances    true = 1.2772   relative error = 0.1666   absolute error = 0.1967
+Standard deviation  relative = 0.4082   absolute = 0.4435
+Coef_G relative = 0.885    Coef_G absolute = 0.867
+Grand mean = 5.0958   sampling variance of grand mean = 0.1239   SE = 0.3519
+
+Optimization (D study)
+ Option n.S n.P n.I Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs SD_rel
+      1   8   6   5      0.885      0.867   1.2772  0.1666  0.1967 0.4082
+      2   8   6  10      0.939      0.929   1.2772  0.0833  0.0983 0.2886
+      3   8   6  20      0.968      0.963   1.2772  0.0417  0.0492 0.2041
+ SD_abs
+ 0.4435
+ 0.3136
+ 0.2217
+
+Means: S
+ S   Mean Variance
+ 1 5.3667   1.3656
+ 2 4.2000   1.0267
+ 3 5.6000   1.3067
+ 4 4.4333   1.5122
+ 5 5.5333   1.9156
+ 6 3.8000   2.7600
+ 7 6.4000   0.5733
+ 8 5.4333   1.3789
+

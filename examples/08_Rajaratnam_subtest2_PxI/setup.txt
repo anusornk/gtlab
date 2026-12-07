@@ -1,0 +1,8 @@
+title=Rajaratnam, Subtest 2 only: PxI (4 items)
+design=Persons;P;8;INF|Items;I;4;INF
+meas=P/I
+lambda=
+opt=I=4|I=8|I=16
+gfac=I
+means=P,I
+note=Rajaratnam data, Subtest 2 (the only subtest with 4 items)

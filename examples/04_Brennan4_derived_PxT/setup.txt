@@ -1,0 +1,8 @@
+title=Brennan synthetic 4 collapsed over raters: PxT (Tasks random)
+design=Persons;P;10;INF|Tasks;T;3;INF
+meas=P/T
+lambda=
+opt=T=3|T=6|T=9
+gfac=T
+means=P,T
+note=Brennan (2001) synthetic data set no. 4, Table 3.2 - DERIVED: each score is the mean of the 4 raters of the task

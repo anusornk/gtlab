@@ -1,0 +1,8 @@
+title=Primer-style (simulated): p x i x o, Items and Occasions random
+design=Persons;P;20;INF|Items;I;6;INF|Occasions;O;2;INF
+meas=P/IO
+lambda=
+opt=I=6, O=2|I=10, O=2|I=6, O=4|I=10, O=4|I=20, O=3
+gfac=
+means=P,I,O
+note=SIMULATED data (seed fixed) in the style of Shavelson & Webb (1991), not their published data.

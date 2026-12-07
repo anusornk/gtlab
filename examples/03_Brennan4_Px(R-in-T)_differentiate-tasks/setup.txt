@@ -1,0 +1,8 @@
+title=Brennan synthetic 4: Px(R:T), differentiating Tasks (T/PR)
+design=Persons;P;10;INF|Tasks;T;3;3|Raters;R:T;4;INF
+meas=T/PR
+lambda=
+opt=
+gfac=
+means=T
+note=Brennan (2001) synthetic data set no. 4, Table 3.2 - objects of measurement = tasks

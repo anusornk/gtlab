@@ -1,0 +1,69 @@
+Primer-style (simulated): p x (i:o), different items on each occasion
+=====================================================================
+Observation & estimation design
+     Facet Label Observed Universe Status
+   Persons     P       20      INF random
+ Occasions     O        2      INF random
+     Items   I:O        5      INF random
+
+Measurement design: P / OI
+
+Analysis of variance
+ Source       SS  df      MS Random  Mixed Corrected  Pct     SE
+      P 235.8800  19 12.4147 1.0666 1.0666    1.0666 46.4 0.3869
+      O  10.5800   1 10.5800 0.0403 0.0403    0.0403  1.8 0.0900
+     PO  33.2200  19  1.7484 0.1997 0.1997    0.1997  8.7 0.1093
+    I:O  44.4000   8  5.5500 0.2400 0.2400    0.2400 10.5 0.1242
+   PI:O 114.0000 152  0.7500 0.7500 0.7500    0.7500 32.7 0.0855
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 1.0666   0.0000    0.0   0.0000    0.0
+      O 0.0000   0.0000    0.0   0.0202    9.2
+     PO 0.0000   0.0998   57.1   0.0998   45.6
+    I:O 0.0000   0.0000    0.0   0.0240   11.0
+   PI:O 0.0000   0.0750   42.9   0.0750   34.2
+
+Sum of variances    true = 1.0666   relative error = 0.1748   absolute error = 0.2190
+Standard deviation  relative = 0.4181   absolute = 0.4680
+Coef_G relative = 0.859    Coef_G absolute = 0.830
+Grand mean = 4.3600   sampling variance of grand mean = 0.1062   SE = 0.3259
+
+Optimization (D study)
+ Option n.P n.O n.I Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs SD_rel
+      1  20   2   5      0.859      0.830   1.0666  0.1748  0.2190 0.4181
+      2  20   2  10      0.886      0.863   1.0666  0.1373  0.1695 0.3706
+      3  20   4   5      0.924      0.907   1.0666  0.0874  0.1095 0.2957
+ SD_abs
+ 0.4680
+ 0.4117
+ 0.3309
+
+Means: P
+  P Mean Variance
+  1  3.1     0.49
+  2  4.7     0.61
+  3  5.7     1.61
+  4  3.6     1.84
+  5  3.7     0.41
+  6  2.6     0.84
+  7  6.3     0.61
+  8  4.0     0.80
+  9  3.1     1.09
+ 10  4.4     1.04
+ 11  4.1     1.49
+ 12  3.8     1.16
+ 13  6.0     0.40
+ 14  4.1     1.29
+ 15  6.1     0.49
+ 16  3.0     1.00
+ 17  5.5     1.45
+ 18  3.6     1.84
+ 19  5.0     0.80
+ 20  4.8     0.96
+
+Means: O
+ O Mean Variance
+ 1 4.13   1.9731
+ 2 4.59   2.3019
+

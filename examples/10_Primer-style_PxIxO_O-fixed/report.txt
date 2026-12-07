@@ -1,0 +1,45 @@
+Primer-style (simulated): p x i x o, Occasions fixed (2 of 2)
+=============================================================
+Observation & estimation design
+     Facet Label Observed Universe Status
+   Persons     P       20      INF random
+     Items     I        6      INF random
+ Occasions     O        2        2  fixed
+
+Measurement design: P / IO
+
+Analysis of variance
+ Source       SS df      MS  Random   Mixed Corrected  Pct     SE
+      P 189.8167 19  9.9904  0.6937  0.7244    0.7244 44.0 0.2591
+      I  41.6000  5  8.3200  0.1772  0.1756    0.1756 10.7 0.1117
+      O  17.0667  1 17.0667  0.1335  0.1335    0.0668  4.1 0.1162
+     PI 123.2333 95  1.2972  0.2778  0.2778    0.2778 16.9 0.1073
+     PO  21.1000 19  1.1105  0.0615  0.0615    0.0307  1.9 0.0598
+     IO   3.3833  5  0.6767 -0.0032 -0.0032   -0.0016  0.0 0.0189
+    PIO  70.4500 95  0.7416  0.7416  0.7416    0.3708 22.5 0.1065
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 0.7244   0.0000    0.0   0.0000    0.0
+      I 0.0000   0.0000    0.0   0.0293   38.7
+      O 0.0000   0.0000    0.0   0.0000    0.0
+     PI 0.0000   0.0463  100.0   0.0463   61.3
+     PO 0.0000   0.0000    0.0   0.0000    0.0
+     IO 0.0000   0.0000    0.0   0.0000    0.0
+    PIO 0.0000   0.0000    0.0   0.0000    0.0
+
+Sum of variances    true = 0.7244   relative error = 0.0463   absolute error = 0.0756
+Standard deviation  relative = 0.2152   absolute = 0.2749
+Coef_G relative = 0.940    Coef_G absolute = 0.906
+Grand mean = 4.0750   sampling variance of grand mean = 0.0678   SE = 0.2604
+
+Optimization (D study)
+ Option n.P n.I n.O Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs SD_rel
+      1  20   6   2      0.940      0.906   0.7244  0.0463  0.0756 0.2152
+      2  20  10   2      0.963      0.941   0.7244  0.0278  0.0453 0.1667
+      3  20  20   2      0.981      0.970   0.7244  0.0139  0.0227 0.1179
+ SD_abs
+ 0.2749
+ 0.2129
+ 0.1506
+

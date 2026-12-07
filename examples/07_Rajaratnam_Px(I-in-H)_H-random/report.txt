@@ -1,0 +1,41 @@
+Rajaratnam (balanced subset): Px(I:H), Subtests random
+======================================================
+Observation & estimation design
+    Facet Label Observed Universe Status
+  Persons     P        8      INF random
+ Subtests     H        3      INF random
+    Items   I:H        2      INF random
+
+Measurement design: P / HI
+
+Analysis of variance
+ Source       SS df      MS Random  Mixed Corrected  Pct     SE
+      P  63.3333  7  9.0476 0.9524 0.9524    0.9524 13.8 0.7375
+      H 128.0000  2 64.0000 3.5774 3.5774    3.5774 51.8 2.8338
+     PH  46.6667 14  3.3333 1.3810 1.3810    1.3810 20.0 0.5952
+    I:H  12.0000  3  4.0000 0.4286 0.4286    0.4286  6.2 0.3169
+   PI:H  12.0000 21  0.5714 0.5714 0.5714    0.5714  8.3 0.1685
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 0.9524   0.0000    0.0   0.0000    0.0
+      H 0.0000   0.0000    0.0   1.1925   65.5
+     PH 0.0000   0.4603   82.9   0.4603   25.3
+    I:H 0.0000   0.0000    0.0   0.0714    3.9
+   PI:H 0.0000   0.0952   17.1   0.0952    5.2
+
+Sum of variances    true = 0.9524   relative error = 0.5556   absolute error = 1.8194
+Standard deviation  relative = 0.7454   absolute = 1.3489
+Coef_G relative = 0.632    Coef_G absolute = 0.344
+Grand mean = 4.5000   sampling variance of grand mean = 1.4524   SE = 1.2051
+
+Optimization (D study)
+ Option n.P n.H n.I Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs SD_rel
+      1   8   3   2      0.632      0.344   0.9524  0.5556  1.8194 0.7454
+      2   8   6   1      0.745      0.490   0.9524  0.3254  0.9931 0.5704
+      3   8   3   4      0.652      0.354   0.9524  0.5079  1.7361 0.7127
+ SD_abs
+ 1.3489
+ 0.9965
+ 1.3176
+

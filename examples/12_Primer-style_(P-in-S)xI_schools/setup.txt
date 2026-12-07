@@ -1,0 +1,8 @@
+title=Primer-style (simulated): (p:s) x i, differentiating schools and persons
+design=Schools;S;8;INF|Persons;P:S;6;INF|Items;I;5;INF
+meas=SP/I
+lambda=
+opt=I=5|I=10|I=20
+gfac=
+means=S
+note=SIMULATED data (seed fixed) in the style of Shavelson & Webb (1991), not their published data. Try also the measurement design S/PI to differentiate schools only.

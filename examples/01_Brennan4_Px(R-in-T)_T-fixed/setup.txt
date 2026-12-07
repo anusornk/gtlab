@@ -1,0 +1,8 @@
+title=Brennan synthetic 4: Px(R:T), Tasks fixed
+design=Persons;P;10;INF|Tasks;T;3;3|Raters;R:T;4;INF
+meas=P/TR
+lambda=4
+opt=R=2|R=3|R=4|R=5|R=6
+gfac=T
+means=P,T
+note=Brennan (2001) synthetic data set no. 4, Table 3.2 - guide checks: Phi=0.723; 5 raters rel=0.806; 6 raters abs=0.797; Phi(lambda=4)=0.811

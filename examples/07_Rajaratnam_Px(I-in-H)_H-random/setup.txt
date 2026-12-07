@@ -1,0 +1,8 @@
+title=Rajaratnam (balanced subset): Px(I:H), Subtests random
+design=Persons;P;8;INF|Subtests;H;3;INF|Items;I:H;2;INF
+meas=P/HI
+lambda=
+opt=H=3, I=2|H=6, I=1|H=3, I=4
+gfac=
+means=
+note=Rajaratnam, in Cronbach et al. (1972) / Brennan (2001): 8 persons, 3 subtests; balanced subset = first 2 items of each subtest

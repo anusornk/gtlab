@@ -1,0 +1,8 @@
+title=Brennan synthetic 4, Task 1 only: PxR (Raters random)
+design=Persons;P;10;INF|Raters;R;4;INF
+meas=P/R
+lambda=
+opt=R=2|R=4|R=8
+gfac=R
+means=P
+note=Brennan (2001) synthetic data set no. 4, Table 3.2 - subset: the 4 raters of Task 1 rated all 10 persons
