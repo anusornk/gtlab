@@ -131,13 +131,22 @@ gt_fpc <- function(fac, f) {
 #' ANOVA + components of variance (random, mixed, corrected) + standard errors.
 #' Supply raw scores as an array `arr` (dims = n, in declared facet order) or
 #' sums of squares `ss` with degrees of freedom `df` (named by source).
-gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL) {
+gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL, missing = c("reml", "henderson")) {
+  missing <- match.arg(missing)
   srcs <- gt_sources(fac); ns <- length(srcs)
   names(srcs) <- vapply(srcs, `[[`, "", "name")
   if (!is.null(arr)) {
     if (!identical(as.integer(dim(arr)), as.integer(fac$n)))
       stop("The data array does not match the declared numbers of levels.")
-    if (anyNA(arr)) return(gt_henderson(fac, arr))
+    if (anyNA(arr)) {
+      if (missing == "reml") {
+        r <- tryCatch(gt_reml(fac, arr), error = function(e) e)
+        if (!inherits(r, "error")) return(r)
+        h <- gt_henderson(fac, arr); h$note <- paste("REML could not be used (", conditionMessage(r), "); Henderson's Method 1 was used instead.", sep = "")
+        return(h)
+      }
+      return(gt_henderson(fac, arr))
+    }
     SS <- gt_ss_raw(fac, srcs, arr)
     DF <- vapply(srcs, `[[`, 0, "df")
     gm <- mean(arr)
@@ -222,7 +231,83 @@ gt_henderson <- function(fac, arr) {
                  df = rep(NA_real_, ns), MS = rep(NA_real_, ns), rand = v, mixed = v,
                  corr = v, se = rep(NA_real_, ns), active = rep(TRUE, ns),
                  grand_mean = mean(y), arr = arr, unbalanced = TRUE,
-                 n_obs = N, n_cells = prod(fac$n)), class = "gt_anova")
+                 n_obs = N, n_cells = prod(fac$n), method = "Henderson 1"), class = "gt_anova")
+}
+
+# ---- 2c. Unbalanced data: restricted maximum likelihood (REML) ---------------
+# Average-information REML (Gilmour, Thompson & Cullis 1995) for random designs
+# with missing cells, in base R.  Every source t has covariance theta_t * Z_t Z_t';
+# the highest-order source (one score per cell) is the residual.  Estimates are
+# kept >= 0 (boundary).  Starting values come from Henderson's Method 1.
+gt_reml <- function(fac, arr, maxit = 200, tol = 1e-8, max_q = 2000) {
+  h <- gt_henderson(fac, arr)                       # checks random facets; starting values
+  srcs <- h$srcs; ns <- length(srcs); m <- fac$m; nr <- ns - 1   # last source = residual (one score per cell)
+  ok <- which(!is.na(arr)); obs <- if (m == 1) matrix(ok, ncol = 1) else which(!is.na(arr), arr.ind = TRUE)
+  y <- as.vector(arr[ok]); N <- length(y)
+  g <- lapply(srcs[seq_len(nr)], function(s) { k <- gt_cell_key(obs, fac$n, match(s$K, fac$letter)); match(k, unique(k)) })
+  qt <- vapply(g, max, 0); off <- c(0, cumsum(qt))[seq_len(nr)]; q <- sum(qt); blk <- rep(seq_len(nr), qt)
+  if (q > max_q) stop(sprintf("REML needs %d random effects, more than the limit of %d in this version.", q, max_q))
+  # Z'Z from the incidence of observations (no N x q matrix is formed)
+  col <- vapply(seq_len(nr), function(t) off[t] + g[[t]], numeric(N)); if (N == 1) col <- matrix(col, 1)
+  ZZ <- matrix(0, q, q)
+  for (s in seq_len(nr)) for (t in seq_len(nr)) { li <- col[, s] + (col[, t] - 1) * q; tb <- tabulate(li, q * q); ZZ <- ZZ + tb }
+  Zt <- function(v) unlist(lapply(seq_len(nr), function(t) as.vector(rowsum(v, g[[t]], reorder = TRUE))), use.names = FALSE)
+  Zw <- function(w, A) { out <- numeric(N); for (t in unique(blk[A])) { ww <- numeric(qt[t]); ii <- A[blk[A] == t]; ww[ii - off[t]] <- w[match(ii, A)]; out <- out + ww[g[[t]]] }; out }
+  vy <- stats::var(y)
+  fit <- function(th) {
+    se <- th[ns]; A <- which(rep(th[seq_len(nr)], qt) > 0); qA <- length(A); R <- NULL
+    if (qA) { C <- ZZ[A, A, drop = FALSE]; diag(C) <- diag(C) + se / rep(th[seq_len(nr)], qt)[A]
+      R <- tryCatch(chol(C), error = function(e) NULL); if (is.null(R)) return(list(l = -Inf)) }
+    Vi <- function(v) { if (!qA) return(v / se); u <- Zt(v)[A]; w <- backsolve(R, backsolve(R, u, transpose = TRUE)); (v - Zw(w, A)) / se }
+    v1 <- Vi(rep(1, N)); s1 <- sum(v1); viy <- Vi(y); Py <- viy - v1 * sum(viy) / s1
+    ld <- (N - qA) * log(se) + (if (qA) sum(log(rep(th[seq_len(nr)], qt)[A])) + 2 * sum(log(diag(R))) else 0)
+    list(l = -.5 * ld - .5 * log(s1) - .5 * sum(y * Py), A = A, R = R, Vi = Vi, v1 = v1, s1 = s1, Py = Py, se = se) }
+  th <- pmax(h$rand, 0); if (!any(th[seq_len(nr)] > 0)) th[seq_len(nr)] <- .1 * vy
+  th[seq_len(nr)] <- pmax(th[seq_len(nr)], 1e-3 * vy); th[ns] <- max(th[ns], 1e-2 * vy)
+  cur <- fit(th); conv <- FALSE; it <- 0
+  for (it in seq_len(maxit)) {
+    A <- cur$A; se <- cur$se; P <- function(v) { x <- cur$Vi(v); x - cur$v1 * sum(cur$v1 * v) / cur$s1 }
+    u1 <- Zt(cur$v1); uPy <- Zt(cur$Py)
+    # traces from diag(C^-1) only: Z_A'Z_A = C - D with D = diag(se / theta)
+    dfull <- se / rep(th[seq_len(nr)], qt); cd <- numeric(q)
+    if (length(A)) cd[A] <- diag(chol2inv(cur$R))
+    trZViZ <- vapply(seq_len(nr), function(t) {
+      ii <- which(blk == t)
+      if (th[t] > 0) return((sum(dfull[ii]) - sum(dfull[ii]^2 * cd[ii])) / se)
+      if (!length(A)) return(N / se)
+      B <- backsolve(cur$R, ZZ[A, ii, drop = FALSE], transpose = TRUE); (N - sum(B^2)) / se }, 0)
+    trVi <- if (length(A)) (N - length(A) + sum(dfull[A] * cd[A])) / se else N / se
+    grad <- c(vapply(seq_len(nr), function(t) -.5 * (trZViZ[t] - sum(u1[blk == t]^2) / cur$s1) + .5 * sum(uPy[blk == t]^2), 0),
+              -.5 * (trVi - sum(cur$v1^2) / cur$s1) + .5 * sum(cur$Py^2))
+    KPy <- c(lapply(seq_len(nr), function(t) uPy[blk == t][g[[t]]]), list(cur$Py))
+    PK <- lapply(KPy, P)
+    AI <- matrix(0, ns, ns); for (a in seq_len(ns)) for (b in a:ns) AI[a, b] <- AI[b, a] <- .5 * sum(KPy[[a]] * PK[[b]])
+    free <- th > 0 | grad > 0; free[ns] <- TRUE
+    step <- numeric(ns); step[free] <- tryCatch(solve(AI[free, free, drop = FALSE], grad[free]), error = function(e) grad[free] / pmax(diag(AI)[free], 1e-12))
+    lam <- 1
+    repeat {
+      new <- th + lam * step; new[seq_len(nr)][new[seq_len(nr)] < 1e-6 * vy] <- 0; new[ns] <- max(new[ns], 1e-8 * vy)
+      nx <- fit(new); if (is.finite(nx$l) && nx$l >= cur$l - 1e-10) break
+      lam <- lam / 2; if (lam < 1e-6) { new <- th; nx <- cur; break } }
+    done <- max(abs(new - th) / (abs(th) + 1e-3 * vy)) < 1e-6 || abs(nx$l - cur$l) < tol
+    th <- new; cur <- nx; if (done) { conv <- TRUE; break }
+  }
+  # Polish with a bounded quasi-Newton search: guards against the rare stall of the
+  # average-information steps on the boundary (very sparse data, residual near zero).
+  if (q <= 300 || th[ns] < 1e-4 * vy) {
+    lo <- c(rep(0, nr), 1e-8 * vy); f0 <- function(x) { r <- fit(pmax(x, lo)); if (is.finite(r$l)) -r$l else 1e100 }
+    o <- tryCatch(stats::optim(th, f0, method = "L-BFGS-B", lower = lo, control = list(maxit = 200, factr = 1e5)), error = function(e) NULL)
+    if (!is.null(o) && -o$value > cur$l + 1e-7) { th <- pmax(o$par, lo); th[seq_len(nr)][th[seq_len(nr)] < 1e-6 * vy] <- 0; nx <- fit(th); if (nx$l >= cur$l) cur <- nx else th <- th }
+  }
+  if (!conv) warning("REML did not converge; results may be inaccurate.")
+  se <- rep(NA_real_, ns); inn <- c(th[seq_len(nr)] > 0, TRUE)
+  inv <- tryCatch(solve(AI[inn, inn, drop = FALSE]), error = function(e) NULL)
+  if (!is.null(inv)) se[inn] <- sqrt(pmax(diag(inv), 0))
+  names(th) <- names(srcs)
+  out <- h; out$rand <- out$mixed <- out$corr <- th; out$se <- se; out$method <- "REML"
+  out$reml <- list(loglik = cur$l, iterations = it, converged = conv, n_effects = q)
+  if (th[ns] < 1e-4 * vy) out$note <- "The residual variance was estimated at almost zero: the data are too sparse to separate the residual from the other components, so the results are unreliable."
+  out
 }
 
 # ---- 3. Measurement design, G study, Phi(lambda) ----------------------------
@@ -403,7 +488,9 @@ gt_report_anova <- function(an) {
                   Corrected = .f(ifelse(an$active, an$corr, NA)),
                   Pct = ifelse(an$active, formatC(100 * pmax(0, an$corr) / sum(pmax(0, an$corr[an$active])), format = "f", digits = 1), "."),
                   SE = .f(an$se))
-  paste(c("Analysis of variance", capture.output(print(t, row.names = FALSE, right = TRUE))), collapse = "\n")
+  head <- if (isTRUE(an$unbalanced)) sprintf("Variance components estimated by %s from %d of %d scores (SS, df and MS are not defined for incomplete data)",
+    if (identical(an$method, "REML")) "REML" else "Henderson's Method 1", an$n_obs, an$n_cells) else "Analysis of variance"
+  paste(c(head, capture.output(print(t, row.names = FALSE, right = TRUE))), collapse = "\n")
 }
 
 gt_report_gstudy <- function(gs) {

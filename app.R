@@ -2,7 +2,7 @@
 # Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan).
 # Run:  double-click Run-EduG.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
 library(shiny)
-for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R", "R/about.R")) source(f, local = TRUE, encoding = "UTF-8")
+for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R", "R/interpret.R", "R/about.R")) source(f, local = TRUE, encoding = "UTF-8")
 
 read_setup <- function(dir) { kv <- strsplit(readLines(file.path(dir, "setup.txt"), warn = FALSE), "=", fixed = TRUE)
   setNames(lapply(kv, function(x) gsub("\\|", "\n", paste(x[-1], collapse = "="))), vapply(kv, `[`, "", 1)) }
@@ -85,7 +85,8 @@ ui <- fluidPage(
           textAreaInput("paste", "…or paste data here, then press the button", "", rows = 3, width = "100%"),
           actionButton("use_paste", "Use pasted data")),
         conditionalPanel("input.dtype != 'ss'",
-          checkboxInput("allow_missing", "Some scores are missing (unbalanced data; needs every facet random, i.e. universe INF)", FALSE)),
+          checkboxInput("allow_missing", "Some scores are missing (unbalanced data; needs every facet random, i.e. universe INF)", FALSE),
+          conditionalPanel("input.allow_missing", radioButtons("miss_method", "Estimator for missing scores", c("REML (recommended)" = "reml", "Henderson's Method 1 (faster)" = "henderson"), inline = TRUE))),
         actionButton("clear_data", "Remove data"),
         uiOutput("data_source"), uiOutput("data_check")),
       tags$details(class = "gt-card", tags$summary(strong("Advanced options (optional)")),
@@ -94,14 +95,28 @@ ui <- fluidPage(
         textAreaInput("opt", "What-if: one line per scenario, for example R=5 or T=6, R=2 (leave empty for automatic suggestions)", "", rows = 3, width = "100%"),
         textInput("gfac", "G-Facets: label(s) of instrumentation facet(s) to check level by level, for example T", ""),
         checkboxInput("do_ci", "Add 95% bootstrap interval for Coef_G and agreement statistics between raters (a few seconds)", TRUE),
-        textInput("ci_facets", "Bootstrap: facet label(s) to resample, for example PI to resample persons and items (empty = persons only)", ""),
+        textInput("ci_facets", "Bootstrap: facet label(s) to resample, for example PI to resample persons and items (empty = automatic: all facets when all are crossed and random, otherwise the differentiation facet only)", ""),
         textInput("means", "Means: facet sets separated by commas, for example P, T, PT", "")),
       actionButton("run", "Run analysis →", class = "btn-primary")),
     tabPanel("4 Results", br(),
       uiOutput("summary_ui"),
       actionButton("back3", "← Change settings"), actionButton("run2", "Re-run"),
-      downloadButton("dl", "Save report (.txt)"),
-      br(), br(), verbatimTextOutput("report"),
+      downloadButton("dl", "Save report (.txt)"), downloadButton("dl_script", "Save R script that reproduces this analysis (.R)"),
+      br(), br(),
+      div(class = "gt-card", h4("Results paragraph (APA 7 style)"),
+        p(tags$small("Written directly from the numbers above, so it is reproducible. Check that the wording fits your study before you use it.")),
+        uiOutput("apa_text"), downloadButton("dl_apa", "Save results paragraph (.txt)"),
+        tags$details(tags$summary(strong("Optional: reword with AI")),
+          p(tags$small("Only the summary numbers shown under 'Facts sent' are sent, never your scores. The key is used for this request only and is not saved.",
+            "Every number in the reply is checked against the facts; numbers that do not match are listed in red.")),
+          radioButtons("ai_provider", NULL, c(setNames(names(LLM_PROVIDERS), vapply(LLM_PROVIDERS, `[[`, "", "label")), "GTLab server (Cloudflare Workers AI)" = "worker"), inline = TRUE),
+          p(tags$small("Groq: create a free key at console.groq.com (free-tier limits apply per key). Grok: key from console.x.ai.")),
+          fluidRow(column(5, passwordInput("xai_key", "API key (or access key for the GTLab server)", "")),
+                   column(3, conditionalPanel("input.ai_provider != 'worker'", textInput("xai_model", "Model (empty = default)", ""))),
+                   column(4, radioButtons("xai_lang", "Language", c("English", "Thai"), inline = TRUE))),
+          actionButton("grok_go", "Reword with AI"), uiOutput("grok_out"),
+          tags$details(tags$summary("Facts sent"), verbatimTextOutput("apa_facts")))),
+      verbatimTextOutput("report"),
       conditionalPanel("output.has_plot", plotOutput("optplot", height = "420px"), downloadButton("dlplot", "Save plot (.png)"))),
     tabPanel("About & references", br(), h4(APP_FULL), p(strong("Author: "), APP_AUTHOR, tags$br(), APP_AFFIL), p(APP_DESC), p(tags$small(APP_NOTE)),
       h4("How to cite"),
@@ -247,10 +262,10 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
     if ((dt == "wide" && is.null(rv$wide)) || (dt != "wide" && is.null(rv$lines))) return(list(state = "wait", msg = sprintf("No data yet. Your design needs %s scores.", format(prod(fac$n), big.mark = ","))))
     tryCatch({
       if (dt != "ss") { am <- isTRUE(input$allow_missing)
-        arr <- read_scores(if (dt == "wide") wide_to_long(rv$wide, fac, am) else rv$lines, fac, am); an <- gt_analyze(fac, arr = arr)
+        arr <- read_scores(if (dt == "wide") wide_to_long(rv$wide, fac, am) else rv$lines, fac, am); mm <- input$miss_method %||% "reml"; an <- gt_analyze(fac, arr = arr, missing = mm)
         nobs <- sum(!is.na(arr))
         list(state = "ok", an = an, arr = arr, msg = if (nobs == length(arr)) sprintf("%s of %s scores found · every facet combination is present · no missing values", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","))
-          else sprintf("%s of %s scores found · %s missing · estimated by Henderson's Method 1 (unbalanced random model); D-study sizes use harmonic means", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","))) }
+          else sprintf("%s of %s scores found · %s missing · estimated by %s (unbalanced random model); D-study sizes use harmonic means", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","), if (mm == "reml") "REML" else "Henderson's Method 1")) }
       else { s <- read_ss(rv$lines); an <- gt_analyze(fac, ss = setNames(s$ss, s$src), df = s$df)
         list(state = "ok", an = an, msg = sprintf("%d sources of variance found.", length(s$src))) }
     }, error = function(e) list(state = "bad", msg = paste0(conditionMessage(e), " Check the numbers of levels in step 2 and that every row has a score.")))
@@ -279,10 +294,19 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       txt <- tryCatch(build_report(input$title %||% "Study", fac, md, an, TRUE, TRUE, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list()),
                       error = function(e) paste("Could not build the full report:", conditionMessage(e)))
       ag <- if (raw) tryCatch(agreement(dc$arr, fac, md), error = function(e) NULL)
-      ci <- if (!is.na(an$grand_mean) && !isFALSE(input$do_ci)) tryCatch(gt_ci(function(a) { g <- gt_gstudy(gt_analyze(fac, arr = a), md); c(g$coef_rel, g$coef_abs) }, dc$arr, fac, md, facets = { cf <- strsplit(gsub("[^A-Za-z]", "", input$ci_facets %||% ""), "")[[1]]; if (length(cf)) cf }), error = function(e) NULL)
+      cif <- strsplit(gsub("[^A-Za-z]", "", input$ci_facets %||% ""), "")[[1]]; if (!length(cif)) cif <- gt_default_ci_facets(fac, md)
+      bf <- if (!is.na(an$grand_mean) && !isFALSE(input$do_ci)) gt_boot_fun(fac, md, an)
+      ci <- if (!is.null(bf)) tryCatch(gt_ci(bf$fun, dc$arr, fac, md, B = 500, facets = cif), error = function(e) NULL)
+      if (!is.null(ci)) ci$estimator <- bf$estimator
+      warn <- c(gt_warnings(an, fac, md, ci), if (!is.null(ci)) bf$note)
       txt <- paste0(txt, agreement_text(ag), if (!is.null(ci)) sprintf("\n\nBootstrap 95%% interval (%d resamples of %s): Coef_G relative %.3f to %.3f; absolute %.3f to %.3f",
         ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " + "), ci$q[1, 1], ci$q[2, 1], ci$q[1, 2], ci$q[2, 2]) else "")
-      list(fac = fac, md = md, an = an, gs = gs, phi = phi, opt = opt, ag = ag, ci = ci, text = txt, title = input$title %||% "Study")
+      if (length(warn)) txt <- paste0(txt, "\n\nNotes\n-----\n", paste("*", warn, collapse = "\n"))
+      apa <- tryCatch(apa_results(fac, md, an, gs, ci, phi, ag), error = function(e) paste("Could not write the results paragraph:", conditionMessage(e)))
+      facts <- tryCatch(apa_facts(fac, md, an, gs, ci, phi, ag, warn), error = function(e) "")
+      txt <- paste0(txt, "\n\nResults paragraph (APA 7 style)\n-------------------------------\n", apa)
+      list(fac = fac, md = md, an = an, gs = gs, phi = phi, opt = opt, ag = ag, ci = ci, text = txt, title = input$title %||% "Study", warn = warn, apa = apa, facts = facts,
+           script = gt_script(input$title %||% "Study", fac, md, an, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list(), if (!is.null(ci)) ci$facets))
     })
   })
   output$summary_ui <- renderUI({ r <- result()
@@ -292,6 +316,7 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       m("Relative reliability (Coef_G)", r$gs$coef_rel), m("Absolute reliability (Coef_G)", r$gs$coef_abs),
       if (!is.null(r$phi)) m("Phi(lambda), cut score", r$phi$value)),
       if (!is.null(r$ci)) p(tags$small(sprintf("95%% bootstrap interval: relative %.2f to %.2f, absolute %.2f to %.2f (%d resamples)", r$ci$q[1, 1], r$ci$q[2, 1], r$ci$q[1, 2], r$ci$q[2, 2], r$ci$B))),
+      if (length(r$warn)) div(class = "gt-bad", strong("Please note: "), tags$ul(lapply(r$warn, tags$li))),
       div(class = "gt-summary", interpret_results(r$gs, r$md, r$fac)),
       if (!is.null(r$ag)) div(class = "gt-summary", strong("Agreement between ", r$ag$rater, ": "),
         sprintf("mean correlation %.2f; ICC absolute agreement %.2f (single) / %.2f (mean of raters); exact match %.0f%%, within 1 point %.0f%%%s.",
@@ -304,6 +329,35 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
   output$optplot <- renderPlot({ r <- result(); req(is.null(r$error), r$opt); plot_optimization(r$opt, paste("Coef_G by D-study option:", r$title)) })
   output$dl <- downloadHandler(filename = function() paste0("GTLab-report-", format(Sys.Date()), ".txt"),
     content = function(file) { r <- result(); writeLines(paste0(r$text, report_footer()), file) })
+  output$apa_text <- renderUI({ r <- result(); if (!is.null(r$error)) return(NULL); div(class = "gt-summary", r$apa) })
+  output$apa_facts <- renderText({ r <- result(); if (!is.null(r$error)) "" else r$facts })
+  observeEvent(input$run, rv$grok <- NULL); observeEvent(input$run2, rv$grok <- NULL)
+  observeEvent(input$grok_go, {
+    r <- result(); req(is.null(r$error))
+    prov <- input$ai_provider %||% "groq"
+    key <- input$xai_key %||% ""
+    rv$grok <- withProgress(message = "Asking the AI model…", value = 0.5, tryCatch({
+      out <- if (prov == "worker") worker_interpret(r$facts, if (nzchar(key)) key else Sys.getenv("GTLAB_AI_KEY"), language = input$xai_lang %||% "English")
+             else llm_interpret(r$facts, prov, key, input$xai_model %||% "", input$xai_lang %||% "English")
+      out2 <- tidy_ai_text(as.character(out))
+      list(text = out2, bad = check_numbers(out2, r$facts), issues = check_statements(out2, r$fac, r$md), model = attr(out, "model")) },
+      error = function(e) list(error = conditionMessage(e))))
+    updateTextInput(session, "xai_key", value = "") })
+  output$grok_out <- renderUI({ g <- rv$grok; if (is.null(g)) return(NULL)
+    if (!is.null(g$error)) return(div(class = "gt-bad", g$error))
+    tagList(div(class = "gt-summary", style = "white-space:pre-wrap", g$text),
+      if (length(g$bad)) div(class = "gt-bad", strong("Numbers not found in the facts (check or delete them): "), paste(g$bad, collapse = ", "))
+      else div(class = "gt-ok", "✓ Every number in the reply matches the facts."),
+      if (length(g$issues)) div(class = "gt-bad", strong("Please check the wording: "), tags$ul(lapply(g$issues, tags$li))),
+      p(tags$small(sprintf("AI-generated text (%s). Check it before use, and disclose AI assistance as your journal requires.", g$model)))) })
+  output$dl_apa <- downloadHandler(filename = function() paste0("GTLab-results-APA-", format(Sys.Date()), ".txt"),
+    content = function(file) { r <- result(); g <- rv$grok
+      writeLines(c("Results paragraph (APA 7 style, generated by GTLab from the numbers)", "", r$apa,
+        if (!is.null(g$text)) c("", sprintf("Reworded by %s (AI-generated; check before use)", g$model), "", g$text,
+          if (length(g$bad)) paste("Numbers not found in the facts:", paste(g$bad, collapse = ", "))),
+        "", "Facts", "", r$facts), file, useBytes = TRUE) })
+  output$dl_script <- downloadHandler(filename = function() paste0("GTLab-analysis-", format(Sys.Date()), ".R"),
+    content = function(file) { r <- result(); writeLines(r$script, file, useBytes = TRUE) })
   output$dlplot <- downloadHandler(filename = function() paste0("GTLab-coef-plot-", format(Sys.Date()), ".png"),
     content = function(file) { r <- result(); png(file, width = 1600, height = 1000, res = 200); plot_optimization(r$opt, paste("Coef_G by D-study option:", r$title)); dev.off() })
 }

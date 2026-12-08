@@ -50,5 +50,40 @@ ok(identical(c1$facets, "P") && identical(c2$facets, c("P", "I")), "gt_ci report
 ok(all(c2$q[1, ] < c2$q[2, ]) && all(c2$q > 0 & c2$q < 1), "multi-facet interval is ordered and within (0,1)")
 yy[sample(length(yy), 30)] <- NA
 c3 <- gt_ci(fn2, yy, f2, m2, B = 100, facets = c("P", "I"))
-ok(!is.null(c3), "bootstrap works with missing scores (Henderson inside the loop)")
+ok(!is.null(c3), "bootstrap works with missing scores (estimator inside the loop)")
+## F. REML
+simarr <- function(fac, sd) {   # every component clearly positive
+  arr <- array(0, fac$n); srcs <- gt_sources(fac)
+  for (k in seq_along(srcs)) { K <- match(srcs[[k]]$K, fac$letter); e <- array(rnorm(prod(fac$n[K]), 0, sd), fac$n[K])
+    idx <- as.matrix(expand.grid(lapply(fac$n, seq_len))); arr[idx] <- arr[idx] + e[idx[, K, drop = FALSE]] }
+  arr }
+for (fx in list(list("P x I", gt_facets(c("P", "I"), c("P", "I"), c(30, 8), inf(2))),
+                list("P x I x O", gt_facets(c("P", "I", "O"), c("P", "I", "O"), c(15, 5, 4), inf(3))),
+                list("P x (I:O)", gt_facets(c("P", "O", "I"), c("P", "O", "I:O"), c(15, 4, 4), inf(3))))) {
+  set.seed(21); y <- simarr(fx[[2]], 1); a <- gt_analyze(fx[[2]], arr = y)
+  if (all(a$rand > 0)) ok(max(abs(gt_reml(fx[[2]], y)$rand - a$rand)) < 1e-5, sprintf("balanced data, positive estimates: REML == ANOVA, %s", fx[[1]]))
+}
+set.seed(4); y <- outer(rnorm(40), rep(1, 8)) + outer(rep(1, 40), rnorm(8, 0, .7)) + matrix(rnorm(320, 0, 1.1), 40); y[sample(320, 70)] <- NA
+f8 <- gt_facets(c("P", "I"), c("P", "I"), c(40, 8), inf(2))
+r <- gt_analyze(f8, arr = y); h <- gt_analyze(f8, arr = y, missing = "henderson")
+ok(identical(r$method, "REML") && identical(h$method, "Henderson 1"), "REML is the default for missing scores; Henderson on request")
+ok(isTRUE(r$reml$converged) && all(r$rand >= 0) && all(is.finite(r$se)), "REML converges, estimates >= 0, standard errors available")
+src <- readLines("validation/simulation_extended.R"); i <- grep("reml <- function", src); j <- grep("exp\\(o\\$par\\) }", src)
+np <- 40; ni <- 8; eval(parse(text = src[i:j])); ref <- reml(y, pmax(h$rand, .1))
+ok(max(abs(ref - r$rand)) < 1e-3, sprintf("REML agrees with direct likelihood maximisation (max diff %.1e)", max(abs(ref - r$rand))))
+## G. REML robustness
+ll_dense <- function(fac, arr) { ok <- !is.na(arr); obs <- which(ok, arr.ind = TRUE); y <- arr[ok]; N <- length(y); srcs <- gt_sources(fac)
+  Ks <- lapply(srcs, function(s) { f <- interaction(as.data.frame(obs[, match(s$K, fac$letter), drop = FALSE]), drop = TRUE); tcrossprod(model.matrix(~ f - 1)) })
+  function(th) { V <- Reduce(`+`, Map(`*`, th, Ks)); ch <- chol(V); Vi <- chol2inv(ch); s1 <- sum(Vi); r <- y - sum(Vi %*% y) / s1; -sum(log(diag(ch))) - .5 * log(s1) - .5 * sum(r * (Vi %*% r)) } }
+if (file.exists("tests/reml_sparse_case.rds")) {
+  x <- readRDS("tests/reml_sparse_case.rds"); r <- gt_reml(x$fac, x$arr); f <- ll_dense(x$fac, x$arr)
+  ok(abs(f(r$rand) - (-11.74386)) < 1e-3 && !is.null(r$note), "very sparse 9x3x3 data (29 scores): maximum reached and a warning is issued")
+}
+set.seed(8); y <- array(rnorm(240), c(20, 6, 2)); y[sample(240, 60)] <- NA          # pure noise: true components 0
+f3 <- gt_facets(c("P", "I", "O"), c("P", "I", "O"), c(20, 6, 2), inf(3)); r <- gt_reml(f3, y); f <- ll_dense(f3, y)
+best <- max(sapply(1:3, function(k) -optim(sqrt(r$rand) + runif(7, 0, .3) * (k > 1), function(p) -tryCatch(f(pmax(p^2, c(rep(0, 6), 1e-6))), error = function(e) -1e10), control = list(maxit = 3000))$value))
+ok(best - f(r$rand) < 1e-6 && all(r$rand >= 0), "pure-noise data: REML at the maximum with estimates >= 0")
+set.seed(9); y <- matrix(rnorm(400), 40) + rnorm(40); y[1, ] <- NA; y[, 3] <- NA                     # a person and an item with no scores
+r <- gt_analyze(gt_facets(c("P", "I"), c("P", "I"), c(40, 10), inf(2)), arr = y)
+ok(identical(r$method, "REML") && all(is.finite(r$rand)), "a person and an item with no scores at all")
 cat("\nAll unbalanced tests passed.\n")

@@ -180,3 +180,82 @@ wide_to_long <- function(files, fac, allow_missing = FALSE) {
     d }))
   c(paste(names(df), collapse = ","), do.call(paste, c(df, sep = ",")))
 }
+
+# ---- 0.2.0: warnings, automatic bootstrap facets, reproducible script ---------
+
+# Facets to resample when the user leaves the box empty: every facet if all are crossed and random
+# (the case checked by simulation), otherwise the differentiation facet only.
+gt_default_ci_facets <- function(fac, md) {
+  # crossed random facets with at least 5 levels; used when the differentiated facet is among them and at least one other qualifies
+  ok <- lengths(fac$nest) == 0 & is.infinite(fac$N) & fac$n >= 5 & !vapply(fac$letter, function(l) any(vapply(fac$nest, function(x) l %in% x, TRUE)), TRUE)
+  f <- fac$letter[ok]
+  if (length(md$D) == 1 && md$D %in% f && length(f) >= 2) f else NULL
+}
+
+gt_warnings <- function(an, fac, md, ci = NULL) {
+  w <- character(0); act <- which(an$active)
+  neg <- names(an$srcs)[act][an$corr[act] < 0]
+  if (length(neg)) w <- c(w, sprintf("Negative variance estimate(s) for %s. They are reported as estimated and treated as zero when error variances are formed; a negative value usually means the true component is near zero or the study is small.", paste(neg, collapse = ", ")))
+  if (!isTRUE(an$unbalanced)) {
+    low <- names(an$srcs)[act][an$df[act] < 5 & an$df[act] > 0]
+    if (length(low)) w <- c(w, sprintf("Few degrees of freedom for %s (< 5): these components, and the coefficients that depend on them, are imprecise.", paste(low, collapse = ", ")))
+  } else w <- c(w, sprintf("Unbalanced data: components were estimated by %s from %d of %d cells; D-study sizes are harmonic means.%s", if (identical(an$method, "REML")) "restricted maximum likelihood (REML; estimates kept at zero or above)" else "Henderson's Method 1", an$n_obs, an$n_cells,
+    if (identical(an$method, "REML")) "" else " This estimator is slightly less efficient than REML."))
+  if (!is.null(an$note)) w <- c(w, an$note)
+  if (!is.null(ci) && fac$m > 1) {
+    rs <- match(ci$facets, fac$letter); oth <- setdiff(which(is.infinite(fac$N)), rs)
+    can <- oth[lengths(fac$nest[oth]) == 0 & fac$n[oth] >= 5]
+    if (length(oth)) w <- c(w, paste0(sprintf("The bootstrap resampled only %s, so the sampling of %s is ignored and the interval, particularly for the absolute coefficient, is probably too narrow%s. ",
+        paste(fac$name[rs], collapse = " and "), paste(fac$name[oth], collapse = " and "), if (length(rs) == 1) " (about 85% coverage in simulation)" else ""),
+      if (length(can)) sprintf("To include it, type %s under Bootstrap in Advanced options.", paste(c(ci$facets, fac$letter[can]), collapse = ""))
+      else "Facets with fewer than 5 levels or nested facets cannot be resampled."))
+  }
+  w
+}
+
+# Self-contained R script that reproduces the analysis (run from the GTLab folder).
+gt_script <- function(title, fac, md, an, lambda = NULL, opt_text = "", gfacets = character(0), means_sets = list(), ci_facets = NULL, version = "0.2.0") {
+  q <- function(x) paste0("c(", paste(sprintf('"%s"', gsub('"', "'", x)), collapse = ", "), ")")
+  id <- fac$letter; for (i in seq_len(fac$m)) if (length(fac$nest[[i]])) id[i] <- paste0(fac$letter[i], ":", paste(fac$nest[[i]], collapse = ""))
+  nn <- function(x) paste0("c(", paste(ifelse(is.infinite(x), "Inf", format(x, trim = TRUE)), collapse = ", "), ")")
+  L <- c(sprintf("# GTLab %s: script that reproduces the analysis \"%s\"", version, gsub('"', "'", title)),
+         "# Run it from the GTLab folder (the one that contains the R/ directory).",
+         "for (f in c(\"R/gtheory.R\", \"R/helpers.R\", \"R/agreement.R\")) source(f, encoding = \"UTF-8\")", "",
+         "## 1. Design", sprintf("fac <- gt_facets(name = %s,", q(fac$name)), sprintf("                id   = %s,", q(id)),
+         sprintf("                n    = %s,", nn(fac$n)), sprintf("                N    = %s)", nn(fac$N)),
+         sprintf("md  <- gt_parse_measurement(\"%s/%s\", fac)", paste(md$D, collapse = ""), paste(md$I, collapse = "")), "")
+  if (!is.null(an$arr)) {
+    v <- as.vector(aperm(an$arr, rev(seq_along(dim(an$arr)))))      # first facet changes slowest
+    L <- c(L, "## 2. Scores (first facet changes slowest, last facet fastest; NA = missing)", "scores <- c(")
+    ch <- split(format(v, trim = TRUE, digits = 15), ceiling(seq_along(v) / 12))
+    L <- c(L, paste0("  ", vapply(seq_along(ch), function(i) paste0(paste(ch[[i]], collapse = ", "), if (i < length(ch)) "," else ""), "")), ")",
+           "y  <- gt_array_from_vector(scores, fac)", if (identical(an$method, "Henderson 1")) "an <- gt_analyze(fac, arr = y, missing = \"henderson\")" else "an <- gt_analyze(fac, arr = y)")
+  } else {
+    L <- c(L, "## 2. Sums of squares", sprintf("ss <- c(%s)", paste(sprintf("%s = %s", sprintf("`%s`", names(an$srcs)), format(an$SS, digits = 15, trim = TRUE)), collapse = ", ")),
+           sprintf("df <- c(%s)", paste(sprintf("%s = %s", sprintf("`%s`", names(an$srcs)), format(an$df, trim = TRUE)), collapse = ", ")), "an <- gt_analyze(fac, ss = ss, df = df)")
+  }
+  ms <- if (length(means_sets)) paste0("list(", paste(vapply(means_sets, function(x) q(x), ""), collapse = ", "), ")") else "list()"
+  L <- c(L, "", "## 3. Report (the same text the application prints)",
+         sprintf("txt <- build_report(\"%s\", fac, md, an, TRUE, TRUE, %s, %s, %s, %s)", gsub('"', "'", title),
+                 if (is.null(lambda)) "NULL" else format(lambda), q(opt_text), if (length(gfacets)) q(gfacets) else "character(0)", ms),
+         "cat(txt, sep = \"\\n\")", "gs <- gt_gstudy(an, md)")
+  if (!is.null(ci_facets) && !is.null(an$arr))
+    L <- c(L, "", "## 4. Bootstrap interval (95%, percentile)",
+           "bf <- gt_boot_fun(fac, md, an)   # estimator used inside the resamples",
+           sprintf("ci <- gt_ci(bf$fun, y, fac, md, B = 500, seed = 1, facets = %s)", q(ci_facets)), "print(ci$q)")
+  L
+}
+
+# Estimator used inside the bootstrap. With missing scores REML is used in every resample when
+# B resamples would take less than `budget` seconds; otherwise Henderson's Method 1 (closed form).
+gt_boot_fun <- function(fac, md, an, B = 500, budget = 20) {
+  est <- "anova"
+  if (isTRUE(an$unbalanced)) {
+    est <- "henderson"
+    if (identical(an$method, "REML")) { t <- system.time(gt_analyze(fac, arr = an$arr, missing = "reml"))[["elapsed"]]; if (t * B <= budget) est <- "reml" }
+  }
+  miss <- if (est == "reml") "reml" else "henderson"
+  list(fun = function(a) { g <- gt_gstudy(gt_analyze(fac, arr = a, missing = miss), md); c(g$coef_rel, g$coef_abs) }, estimator = est,
+       note = if (isTRUE(an$unbalanced) && identical(an$method, "REML") && est == "henderson")
+         "To keep the bootstrap fast, the resamples were estimated by Henderson's Method 1 rather than REML; the interval is approximate." else NULL)
+}

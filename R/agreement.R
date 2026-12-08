@@ -94,5 +94,5 @@ gt_ci <- function(an_fun, arr, fac, md, B = 500, seed = 1, facets = NULL) {
   bt <- t(replicate(B, one()))
   bt <- bt[stats::complete.cases(bt), , drop = FALSE]; if (nrow(bt) < 50) return(NULL)
   q <- apply(bt, 2, stats::quantile, c(.025, .975)); colnames(q) <- c("relative", "absolute")
-  list(q = q, B = nrow(bt), facets = fl)
+  list(q = q, B = nrow(bt), facets = fl, draws = bt)
 }

@@ -1,0 +1,45 @@
+# Run:  Rscript tests/test_features.R   (from the GTLab folder)
+for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R")) source(f, encoding = "UTF-8")
+ok <- function(cond, msg) { cat(if (isTRUE(cond)) "PASS" else "FAIL", "-", msg, "\n"); if (!isTRUE(cond)) quit(status = 1) }
+rd <- function(d) { kv <- strsplit(readLines(file.path(d, "setup.txt"), warn = FALSE), "=", fixed = TRUE); setNames(lapply(kv, function(x) paste(x[-1], collapse = "=")), vapply(kv, `[`, "", 1)) }
+runscript <- function(L) { f <- tempfile(fileext = ".R"); writeLines(L, f); capture.output(source(f, local = new.env(), encoding = "UTF-8")) }
+
+## 1. The exported script reproduces the report byte for byte (raw data, fixed facet, means and options)
+d <- "examples/10_Primer-style_PxIxO_O-fixed"; s <- rd(d)
+fac <- parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
+arr <- read_scores(readLines(file.path(d, "data.txt")), fac); an <- gt_analyze(fac, arr = arr)
+opt <- gsub("|", "\n", s$opt, fixed = TRUE); means <- lapply(strsplit(s$means, ",")[[1]], function(x) strsplit(trimws(x), "")[[1]])
+ref <- build_report("T", fac, md, an, TRUE, TRUE, NULL, opt, character(0), means)
+out <- runscript(gt_script("T", fac, md, an, NULL, opt, character(0), means))
+ok(identical(trimws(paste(out, collapse = "\n")), trimws(ref)), "exported script reproduces the report (crossed, O fixed)")
+
+## 2. Nested design with Phi(lambda)
+d <- "examples/01_Brennan4_Px(R-in-T)_T-fixed"; s <- rd(d)
+fac <- parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
+arr <- read_scores(readLines(file.path(d, "data.txt")), fac); an <- gt_analyze(fac, arr = arr)
+ref <- build_report("N", fac, md, an, TRUE, TRUE, 4, "R=2", "T", list(c("P", "T")))
+out <- runscript(gt_script("N", fac, md, an, 4, "R=2", "T", list(c("P", "T"))))
+ok(identical(trimws(paste(out, collapse = "\n")), trimws(ref)), "exported script reproduces the report (nested, Phi(lambda), G-facets)")
+
+## 3. Sums-of-squares route
+fac <- gt_facets(c("Rows", "Cols"), c("R", "C"), c(4, 5), c(Inf, Inf)); an <- gt_analyze(fac, ss = c(R = 10, C = 16, RC = 30), df = c(3, 4, 12)); md <- gt_parse_measurement("R/C", fac)
+out <- runscript(gt_script("SS", fac, md, an))
+ok(any(grepl("0.250", out)) && any(grepl("0.225", out)), "exported script from sums of squares gives 0.250 / 0.225")
+
+## 4. Unbalanced data round trip
+set.seed(5); y <- outer(rnorm(20), rep(1, 6)) + matrix(rnorm(120), 20); y[c(3, 17, 40, 77)] <- NA
+fac <- gt_facets(c("P", "I"), c("P", "I"), c(20, 6), c(Inf, Inf)); md <- gt_parse_measurement("P/I", fac); an <- gt_analyze(fac, arr = y)
+ref <- build_report("U", fac, md, an, TRUE, TRUE, NULL, "", character(0), list())
+out <- runscript(gt_script("U", fac, md, an))
+ok(identical(trimws(paste(out, collapse = "\n")), trimws(ref)), "exported script reproduces an unbalanced analysis (NA kept)")
+ok(any(grepl("REML|Henderson", gt_warnings(an, fac, md))), "unbalanced warning is issued")
+
+## 5. Warnings and automatic bootstrap facets
+ok(identical(gt_default_ci_facets(fac, md), c("P", "I")), "all crossed random facets are resampled by default")
+facn <- gt_facets(c("P", "T", "R"), c("P", "T", "R:T"), c(10, 3, 4), c(Inf, 3, Inf))
+ok(is.null(gt_default_ci_facets(facn, gt_parse_measurement("P/TR", facn))), "nested or fixed facets: default falls back to persons only")
+set.seed(1); z <- matrix(rnorm(200), 40); fz <- gt_facets(c("P", "I"), c("P", "I"), c(40, 5), c(Inf, Inf)); mz <- gt_parse_measurement("P/I", fz)
+az <- gt_analyze(fz, arr = z)
+ok(any(grepl("Negative variance", gt_warnings(az, fz, mz))), "negative variance estimate triggers a warning")
+ok(any(grepl("only P", gt_warnings(az, fz, mz, list(facets = "P")) )) || any(grepl("resampled only", gt_warnings(az, fz, mz, list(facets = "P")))), "persons-only bootstrap triggers a warning")
+cat("\nAll feature tests passed.\n")

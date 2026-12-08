@@ -1,0 +1,16 @@
+# GTLab results-paragraph service on Cloudflare Workers AI
+# Deploy:  npx wrangler login ; npx wrangler secret put GTLAB_KEY ; npx wrangler deploy
+name = "gtlab-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# The model is called through this binding: no Cloudflare API token is stored anywhere.
+[ai]
+binding = "AI"
+
+# Serve the Worker on your own domain (the zone stoupsychometrics.com must be on this Cloudflare account).
+routes = [ { pattern = "gtlab-ai.stoupsychometrics.com", custom_domain = true } ]
+
+[vars]
+MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"   # change to any text-generation model in the Workers AI catalog
+MAX_FACTS_CHARS = "8000"
