@@ -1,6 +1,6 @@
 # GTLab: a Generalizability Theory toolkit and Shiny application in R (Asst. Prof. Anusorn Koedsri)
 # Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan).
-# Run:  double-click Run-EduG.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
+# Run:  double-click Run-GTLab.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
 library(shiny)
 for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R", "R/interpret.R", "R/about.R")) source(f, local = TRUE, encoding = "UTF-8")
 

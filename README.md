@@ -1,93 +1,151 @@
 # GTLab: A Generalizability Theory Toolkit and Shiny Application in R
 
-**Asst. Prof. Anusorn Koedsri**
+[![DOI](https://zenodo.org/badge/github/1487125926.svg)](https://doi.org/10.5281/zenodo.24962855)
 
-Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan).
+**Language / ภาษา:** [English](#en) · [ภาษาไทย](#th)
 
-โปรแกรมคำนวณ Generalizability Theory ที่เขียนใหม่ด้วย R (ทำงานบน Apple Silicon ได้โดยตรง) โดยอ้างอิงวิธีการและสูตรจาก
-EduG User Guide (IRDP, 2010), Cardinet & Tourneur (1985), Cardinet, Johnson & Pini (2009) และ Brennan (2001)
-ไม่ได้ใช้โค้ดจากโปรแกรม EduG ต้นฉบับ
+---
 
-## เริ่มใช้งาน (Windows)
-1. ติดตั้ง R จาก https://cran.r-project.org/bin/windows/base/
-2. ดับเบิลคลิก `Run-GTLab.bat` (ครั้งแรกจะติดตั้งแพ็กเกจ shiny อาจใช้เวลาหลายนาที) แอปจะเปิดในเบราว์เซอร์
-3. ถ้า Windows เตือน SmartScreen ให้เลือก More info > Run anyway
-(ใช้ได้กับ macOS ด้วยการดับเบิลคลิก `Run-EduG.command`)
+<a id="en"></a>
+## English
 
-## เริ่มใช้งาน (macOS)
-1. ติดตั้ง R สำหรับ macOS (arm64) จาก https://cran.r-project.org/bin/macosx/
-2. ดับเบิลคลิก `Run-EduG.command` (ครั้งแรก: คลิกขวา > Open) แอปจะเปิดในเบราว์เซอร์
-   หรือในเทอร์มินัล: `Rscript -e 'shiny::runApp(".")'`
-3. ลองใช้ตัวอย่างใน `examples/`:
-   - `demo_Px_R_in_T_SIMULATED.txt` (ข้อมูลจำลอง design Px(R:T), 10 คน 3 งาน 4 ผู้ตรวจต่องาน; ค่าเริ่มต้นในแอปตั้งไว้ตรงกับไฟล์นี้)
-   - `guide_RC_sums_of_squares.dat` (ตัวอย่างในคู่มือ: เลือก Sums of squares, design `Rows;R;4;INF` และ `Cols;C;5;INF`, measurement `R/C` ต้องได้ 0.250 / 0.225)
+GTLab estimates variance components and reliability (generalizability) coefficients for educational and psychological measurement designs. It is a free, open-source re-implementation, written in R, of the generalizability theory methods of EduG (the Cardinet–Tourneur approach). It uses no code from EduG. You work in a guided web page on your own computer; no programming is needed.
 
-## รูปแบบข้อมูล
-- Design: หนึ่งบรรทัดต่อหนึ่ง facet `ชื่อ ; label ; จำนวนระดับที่สังเกต ; ขนาด universe` (INF = ไม่จำกัด, เท่ากับจำนวนที่สังเกต = fixed)
-  facet ซ้อน เขียน `R:T` ต้องประกาศ facet ที่ถูกซ้อน (T) ไว้ก่อน
-- ข้อมูลดิบ: คอลัมน์เดียวเรียงแบบ EduG (facet แรกเปลี่ยนช้าที่สุด facet สุดท้ายเปลี่ยนเร็วที่สุด) หรือตารางที่มีหัวคอลัมน์เป็น label ของ facet และคอลัมน์ `score`
-- Sums of squares: `source;SS;df` (บรรทัดละ source)
-- ข้อมูลต้องครบและสมดุล (เหมือน EduG)
+Version 0.3.1 · Author: Asst. Prof. Anusorn Koedsri, Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University (ORCID [0000-0002-1772-5433](https://orcid.org/0000-0002-1772-5433))
 
-## ที่ทำได้
-ANOVA (Random / Mixed / Corrected ด้วย Whimbey), G study (relative/absolute), Phi(lambda) พร้อม restricted estimate,
-Optimization (D study สูงสุดตามจำนวน option ที่กรอก), G-Facets, Means and variances, บันทึกรายงานเป็น .txt
+### Quick start
 
-## ตัวอย่างจากข้อมูลจริงของ Brennan (โฟลเดอร์ `examples/`)
-แต่ละโฟลเดอร์มี `data.txt` (รูปแบบเวกเตอร์ของ EduG), `setup.txt` (design/ตัวเลือก) และ `report.txt` (ผลลัพธ์) และเลือกโหลดจากเมนู "Load an example" ในแอปได้
-| โฟลเดอร์ | โมเดล | ที่มาของข้อมูล |
-|---|---|---|
-| 01 | Px(R:T), Tasks fixed (P/TR) | Brennan synthetic data set 4 |
-| 02 | Px(R:T), Tasks random | เหมือน 01 |
-| 03 | Px(R:T), แยกแยะ Tasks (T/PR) | เหมือน 01 |
-| 04 | PxT | 01 เฉลี่ยผู้ตรวจ 4 คนต่องาน (ข้อมูลดัดแปลง) |
-| 05 | PxR | 01 เฉพาะ Task 1 |
-| 06, 07 | Px(I:H), Subtests fixed / random | Rajaratnam (ชุดย่อยที่สมดุล: 2 ข้อแรกของแต่ละ subtest) |
-| 08 | PxI | Rajaratnam Subtest 2 (4 ข้อ) |
+You need **R** (free) and an internet connection the first time you start GTLab, which then installs the `shiny` package by itself (a few minutes, once only).
 
-| 09 | PxIxO, Items และ Occasions random (3 facet crossed) | จำลอง ตามรูปแบบใน Shavelson & Webb (1991) |
-| 10 | PxIxO, Occasions fixed | ข้อมูลเดียวกับ 09 |
-| 11 | Px(I:O) ข้อสอบต่างชุดในแต่ละครั้ง | จำลอง |
-| 12 | (P:S)xI นักเรียนซ้อนในโรงเรียน (SP/I) | จำลอง |
+**Windows**
+1. Install R from <https://cran.r-project.org/bin/windows/base/>.
+2. Download GTLab (green **Code** button > **Download ZIP**, or the ZIP from Zenodo) and unzip it.
+3. Double-click **`Run-GTLab.bat`**. GTLab opens in your web browser.
+4. If Windows shows "Windows protected your PC", choose **More info > Run anyway**.
 
-ตัวอย่าง 09–12 เป็นข้อมูลจำลอง (สร้างด้วย `tests/make_examples_primer.R`, seed คงที่) ไม่ใช่ข้อมูลหรือตัวเลขที่พิมพ์ในหนังสือ
+**macOS** (Apple Silicon and Intel)
+1. Install R for your Mac from <https://cran.r-project.org/bin/macosx/> (arm64 for Apple Silicon).
+2. Download and unzip GTLab.
+3. Right-click **`Run-GTLab.command`** > **Open** > **Open**. GTLab opens in your web browser.
+4. If macOS says the file cannot be opened or you lack permission, use one of these instead:
+   - open **Terminal**, type `chmod +x ` (with a space), drag `Run-GTLab.command` into the window, press Return, then try step 3 again; or
+   - open the **R** app and type `shiny::runApp("~/Downloads/gtlab")`, replacing the path with where your GTLab folder is.
 
-ข้อมูล Rajaratnam ต้นฉบับไม่สมดุล (2, 4, 2 ข้อต่อ subtest) EduG จึงใช้ตรงๆ ไม่ได้ จึงตัดเป็นชุดย่อย
-ข้อมูลทั้งสองชุดมาจากแพ็กเกจ R `gtheory` (CRAN) ที่นำข้อมูลของ Brennan (2001) มาเผยแพร่
+To stop GTLab, close the browser tab and the black terminal window (or press Esc in R).
 
-## การตรวจสอบ
-`Rscript tests/test_core.R` — 27 รายการ รวมตัวอย่างในคู่มือ (0.250/0.225), เทียบ SS กับ `aov()/lm()`,
-Coef_G ใน P x I แบบ random เท่ากับ Cronbach's alpha, และสูตรของ Brennan สำหรับ p x (r:t) เมื่อ T fixed
+### Using GTLab
 
-## ข้อจำกัด
-- ตัวเลขตรงกับค่าที่พิมพ์ไว้ในคู่มือ EduG สำหรับข้อมูล Brennan 4 (Phi 0.723, 0.806, 0.797, Phi(lambda) 0.811, 0.698/0.723) แต่ยังไม่ได้เทียบกับ EduG ที่รันจริงในทุกโมเดล (เช่น finite universe, nested differentiation)
-- ยังไม่มีข้อมูล Brennan จริงสำหรับโมเดลสามแฟกเตอร์ที่ crossed เต็ม (PxIxO) ในตัวอย่าง
-- การจัดสรร error variance เมื่อมี facet แบบ finite/fixed ผสมกัน สร้างจากคำอธิบายในคู่มือและทฤษฎี (Cornfield-Tukey) ไม่ใช่จากซอร์สโค้ด
+The app has four steps:
 
-## อ้างอิง
-ดูรายการอ้างอิง APA 7th ใน `REFERENCES.md` และแท็บ "About & references" ในแอป
+1. **Start** – open one of the 12 built-in examples, or start with your own data.
+2. **Describe your study** – one row per facet (persons, items, raters, occasions …): its name, number of levels, whether it is crossed with or nested in another facet, and whether its levels are a sample (random), all levels of interest (fixed), or part of a known finite set.
+3. **Add data** – choose one of:
+   - **Wide tables**: one file per rater or occasion (rows = persons, columns = items); `.csv`, `.txt`, or `.xlsx`.
+   - **Long CSV**: one row per score; download a template that matches your design, fill in the `score` column, upload it.
+   - **Sums of squares** from a published ANOVA table (`source;SS;df`, one line per source).
 
-## อัปเดต: นำเข้าตารางแบบกว้าง (wide) โดยตรง
-ขั้น "Add data" เลือก **Wide tables**: แต่ละไฟล์ = 1 ตาราง (แถว = facet แรก เช่น นักเรียน, คอลัมน์ = facet ที่สอง เช่น ข้อ) ถ้ามี facet ที่สาม (เช่น ผู้ตรวจ) ให้อัปโหลดหลายไฟล์พร้อมกัน ไฟล์ละหนึ่งระดับ จับคู่ตามลำดับตัวอักษรของชื่อไฟล์ (เช่น human_1, AI_2) รองรับ .csv/.txt (และ .xlsx เมื่อติดตั้งแพ็กเกจ readxl) ใช้ได้กับดีไซน์ crossed 2–3 facet
+   **Missing scores**: leave the cell empty (or write `NA`) and tick *Some scores are missing*. This works when every facet is random; GTLab then uses REML (or Henderson's Method 1).
+4. **Results** – reliability coefficients with a 95% bootstrap interval, warnings, a plain-language interpretation, the full report (`.txt`), a decision-study plot, an R script that reproduces the analysis, and a results paragraph in APA 7 style.
 
-## เพิ่มใน v0.1.2: ความสอดคล้องระหว่างผู้ตรวจ + ช่วงความเชื่อมั่น
-- ถ้าดีไซน์มี facet ที่ชื่อเป็นผู้ตรวจ (Raters, Judges, Method, Human, AI ฯลฯ) ซึ่ง crossed และมี ≥ 2 ระดับ หน้าผลลัพธ์จะแสดง correlation, ICC (absolute/consistency), exact/within-1 agreement, weighted kappa (เมื่อคะแนนเป็นจำนวนเต็มหมวดหมู่) และตารางรายข้อ
-- ช่วงความเชื่อมั่น 95% ของ Coef_G ด้วย bootstrap (สุ่มนักเรียน 500 ครั้ง) ปิดได้ใน Advanced options
-- ทั้งสองส่วนบันทึกอยู่ในรายงาน .txt ด้วย (ต้องรีสตาร์ทแอปหลังอัปเดตไฟล์)
+### What GTLab does
+- Crossed and nested designs with up to 8 facets that may be random, fixed, or finite; any facet can be the object of measurement.
+- Variance components by ANOVA (complete data) or REML / Henderson's Method 1 (missing scores, all facets random).
+- Relative and absolute coefficients (Eρ², Φ), Φ(λ) for a cut score, decision (D) studies, G-Facets.
+- Rater agreement: correlations, ICC, quadratic weighted kappa.
+- Bootstrap intervals that can resample several facets.
+- Optional: reword the APA paragraph with an AI model (Groq, xAI, or the GTLab Cloudflare service). Only summary numbers are sent, never your scores; you need your own API key, which is not saved. Every number in the reply is checked.
 
-## เพิ่มใน v0.2.0
-- **ข้อมูลสูญหาย (unbalanced)**: ติ๊ก "Some scores are missing" ในขั้น Add data เว้นเซลล์ที่ไม่มีคะแนนให้ว่าง (หรือเขียน NA) โปรแกรมจะประมาณ variance components ด้วยวิธี Henderson Method 1 และใช้ค่าเฉลี่ยฮาร์โมนิกของจำนวนระดับในสูตร D study ใช้ได้เฉพาะเมื่อทุกเฟเซตเป็น random (universe = INF) เพราะ fixed/finite ต้องการข้อมูลครบ ส่วนความสอดคล้องระหว่างผู้ตรวจจะไม่ถูกคำนวณเมื่อมีข้อมูลสูญหาย
-- **Bootstrap หลายเฟเซต**: ช่อง "Bootstrap: facet label(s) to resample" เช่น `PI` สุ่มทั้งผู้สอบและข้อสอบ ค่าเริ่มต้น (ว่าง) สุ่มเฉพาะผู้สอบเหมือนเดิม ผลจำลองใน `validation/coverage_results.md` ชี้ว่าสุ่มเฉพาะผู้สอบทำให้ช่วงของสัมประสิทธิ์สัมบูรณ์แคบเกินไป (ครอบคลุม 85–87% แทน 95%) การสุ่มสองเฟเซตเข้าใกล้ 95% มากกว่า ตรวจแล้วเฉพาะดีไซน์ P x I แบบ random
-- **ชุดตรวจสอบ** `validation/`: `run_validation.R` สร้างตัวเลขจากตัวอย่างทั้ง 12 ชุดพร้อมแม่แบบให้กรอกค่าจาก EduG/urGENOVA แล้ว `compare.R` เทียบให้ ดู `validation/VALIDATION.md`
-- `Rscript tests/test_unbalanced.R` — 17 รายการ: Henderson เท่ากับ ANOVA เมื่อข้อมูลครบ (4 ดีไซน์) และกู้ค่าจริงเมื่อสูญหาย 25%
+### What is in the folder
 
-## เพิ่มใน v0.3.0
-- **REML สำหรับข้อมูลขาดหาย** เป็นค่าเริ่มต้นใหม่ (average-information REML เขียนด้วย R พื้นฐาน) เลือก Henderson's Method 1 ได้ในขั้น Add data ถ้าจำนวน random effects เกิน 2,000 โปรแกรมจะใช้ Henderson และแจ้งในผล ทดสอบกับข้อมูลสุ่ม 150 ชุด (ไขว้ ซ้อน 2–3 เฟเซต ขาดหาย 5–70%) ได้ค่าสูงสุดของ likelihood ทุกชุด
-- **ย่อหน้าผลแบบ APA 7** สร้างจากตัวเลขโดยตรงทุกครั้ง และปุ่ม "Reword with AI" (เลือก Groq ฟรี, Grok หรือเซิร์ฟเวอร์ GTLab บน Cloudflare) ส่งไปเฉพาะตัวเลขสรุป ไม่ส่งคะแนน ตัวเลขทุกตัวในข้อความที่ได้กลับมาจะถูกตรวจเทียบกับผล
-- ตั้งค่า key ล่วงหน้าได้ด้วยตัวแปรแวดล้อม `GROQ_API_KEY`, `XAI_API_KEY` หรือ `GTLAB_AI_KEY` (+ `GTLAB_AI_URL`)
-- ปุ่ม "Save R script that reproduces this analysis" และข้อความเตือนในหน้าผล
-- โฟลเดอร์ `cloudflare-worker/` สำหรับ deploy บริการเขียนย่อหน้าผลบน Workers AI (ดู README ในโฟลเดอร์)
-- ชุดทดสอบ: `tests/test_unbalanced.R`, `tests/test_features.R`, `tests/test_interpret.R`, `tests/smoke_app.R` (ทดสอบแอปทุกเส้นทางข้อมูลแบบไม่เปิดหน้าจอ)
+| You need | For developers and reviewers |
+|---|---|
+| `Run-GTLab.bat` (Windows), `Run-GTLab.command` (macOS), `launch.R` | `R/` calculation engine and app code, `app.R` |
+| `examples/` built-in data sets (also opened from the app) | `tests/` automated tests, `validation/` comparison with other programs |
+| `README.md`, `LICENSE.txt` | `replication/` scripts for the JSS article, `cloudflare-worker/` optional AI service, `installer/` Windows installer build |
 
-## ใบอนุญาต
-© 2026 Anusorn Koedsri — GNU GPL v3 หรือใหม่กว่า (ใช้ ศึกษา ดัดแปลง และแจกต่อได้ รวมถึงเพื่อการสอนและวิจัย โดยต้องคงประกาศลิขสิทธิ์และใช้สัญญาอนุญาตเดียวกัน พร้อมเปิดซอร์สโค้ด และขอให้อ้างอิง) รายละเอียดใน `LICENSE.txt`
+### For R users
+```r
+for (f in c("gtheory", "helpers", "agreement", "interpret")) source(file.path("R", paste0(f, ".R")))
+fac <- gt_facets(c("Persons", "Items"), c("P", "I"), n = c(30, 8), N = c(Inf, Inf))
+an  <- gt_analyze(fac, arr = my_30_by_8_matrix)      # NA marks a missing score
+gs  <- gt_gstudy(an, gt_parse_measurement("P/I", fac))
+c(gs$coef_rel, gs$coef_abs)
+```
+Run the tests with `Rscript tests/test_core.R` (and `test_unbalanced.R`, `test_features.R`, `test_interpret.R`).
+
+### How to cite
+Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
+
+This DOI always resolves to the latest version; each version also has its own DOI on Zenodo. Version 0.3.0 (the version described in the JSS article; 0.3.1 changes documentation only): https://doi.org/10.5281/zenodo.24962856. Methods: Cardinet & Tourneur (1985); Cardinet, Johnson & Pini (2010); Brennan (2001); see `REFERENCES.md`.
+
+### License
+GNU General Public License v3 or later (`LICENSE.txt`). You may use, study, change, and share GTLab, including for teaching and research; changed versions must keep the copyright notice and the same license, with source code.
+
+[↑ Top](#gtlab-a-generalizability-theory-toolkit-and-shiny-application-in-r) · [ภาษาไทย](#th)
+
+---
+
+<a id="th"></a>
+## ภาษาไทย
+
+GTLab ประมาณองค์ประกอบความแปรปรวนและสัมประสิทธิ์ความเชื่อมั่น (generalizability coefficients) ของการวัดทางการศึกษาและจิตวิทยา เป็นโปรแกรมฟรีแบบโอเพนซอร์สที่เขียนใหม่ด้วย R ตามวิธีของ EduG (แนวทาง Cardinet–Tourneur) โดยไม่ใช้โค้ดของ EduG ผู้ใช้ทำงานผ่านหน้าเว็บบนเครื่องของตนเองทีละขั้น ไม่ต้องเขียนโปรแกรม
+
+รุ่น 0.3.1 · ผู้พัฒนา: ผศ.ดร.อนุสรณ์ เกิดศรี สำนักทะเบียนและวัดผล มหาวิทยาลัยสุโขทัยธรรมาธิราช
+
+### เริ่มใช้งาน
+
+ต้องมีโปรแกรม **R** (ฟรี) และต่ออินเทอร์เน็ตตอนเปิดครั้งแรก เพราะ GTLab จะติดตั้งแพ็กเกจ `shiny` ให้เอง (ใช้เวลาไม่กี่นาที ทำครั้งเดียว)
+
+**Windows**
+1. ติดตั้ง R จาก <https://cran.r-project.org/bin/windows/base/>
+2. ดาวน์โหลด GTLab (ปุ่มสีเขียว **Code** > **Download ZIP** หรือไฟล์ ZIP จาก Zenodo) แล้วแตกไฟล์
+3. ดับเบิลคลิก **`Run-GTLab.bat`** โปรแกรมจะเปิดในเบราว์เซอร์
+4. ถ้า Windows ขึ้นว่า "Windows protected your PC" ให้กด **More info > Run anyway**
+
+**macOS** (ชิป Apple และ Intel)
+1. ติดตั้ง R สำหรับ Mac จาก <https://cran.r-project.org/bin/macosx/> (เครื่องชิป Apple เลือกรุ่น arm64)
+2. ดาวน์โหลดและแตกไฟล์ GTLab
+3. คลิกขวาที่ **`Run-GTLab.command`** > **Open** > **Open** โปรแกรมจะเปิดในเบราว์เซอร์
+4. ถ้า macOS แจ้งว่าเปิดไม่ได้หรือไม่มีสิทธิ์ ให้เลือกใช้วิธีใดวิธีหนึ่งด้านล่างแทน
+   - เปิด **Terminal** พิมพ์ `chmod +x ` (เว้นวรรคท้าย) ลากไฟล์ `Run-GTLab.command` มาวางในหน้าต่าง กด Return แล้วทำข้อ 3 ใหม่ หรือ
+   - เปิดแอป **R** แล้วพิมพ์ `shiny::runApp("~/Downloads/gtlab")` โดยแก้ที่อยู่ให้ตรงกับตำแหน่งโฟลเดอร์ GTLab
+
+ปิดโปรแกรมได้โดยปิดแท็บเบราว์เซอร์และหน้าต่างสีดำ (หรือกด Esc ในโปรแกรม R)
+
+### ขั้นตอนในโปรแกรม
+
+1. **Start** เปิดตัวอย่างสำเร็จรูป 12 ชุด หรือเริ่มด้วยข้อมูลของตนเอง
+2. **Describe your study** ระบุเฟเซตทีละแถว (ผู้สอบ ข้อสอบ ผู้ตรวจ ครั้งที่สอบ ฯลฯ) ได้แก่ ชื่อ จำนวนระดับ ไขว้หรือซ้อนในเฟเซตอื่น และระดับเป็นตัวอย่างสุ่ม (random) ครบทุกระดับที่สนใจ (fixed) หรือเป็นส่วนหนึ่งของจำนวนจำกัดที่ทราบ (finite)
+3. **Add data** เลือกได้ 3 แบบ
+   - **Wide tables** หนึ่งไฟล์ต่อผู้ตรวจหรือต่อครั้ง (แถว = ผู้สอบ, คอลัมน์ = ข้อ) ใช้ `.csv` `.txt` หรือ `.xlsx`
+   - **Long CSV** หนึ่งแถวต่อหนึ่งคะแนน ดาวน์โหลดแม่แบบที่ตรงกับแบบแผน กรอกคอลัมน์ `score` แล้วอัปโหลด
+   - **Sums of squares** จากตาราง ANOVA ที่ตีพิมพ์ (`source;SS;df` บรรทัดละแหล่ง)
+
+   **คะแนนขาดหาย** เว้นช่องว่างไว้ (หรือพิมพ์ `NA`) แล้วติ๊ก *Some scores are missing* ใช้ได้เมื่อทุกเฟเซตเป็นแบบสุ่ม โปรแกรมจะประมาณด้วย REML (หรือ Henderson's Method 1)
+4. **Results** ได้สัมประสิทธิ์พร้อมช่วงความเชื่อมั่น 95% แบบบูตสแตรป ข้อควรระวัง คำแปลผลภาษาธรรมดา รายงานฉบับเต็ม (`.txt`) กราฟ D study สคริปต์ R ที่ทำซ้ำการวิเคราะห์ได้ และย่อหน้ารายงานผลแบบ APA 7
+
+### ความสามารถ
+- แบบแผนไขว้และซ้อนได้ถึง 8 เฟเซต เฟเซตเป็นแบบสุ่ม คงที่ หรือจำกัดได้ และเฟเซตใดก็เป็นเป้าหมายของการวัดได้
+- องค์ประกอบความแปรปรวนด้วย ANOVA (ข้อมูลครบ) หรือ REML / Henderson's Method 1 (คะแนนขาดหาย ทุกเฟเซตสุ่ม)
+- สัมประสิทธิ์สัมพัทธ์และสัมบูรณ์ (Eρ², Φ) Φ(λ) สำหรับคะแนนตัด การศึกษา D และ G-Facets
+- ความสอดคล้องระหว่างผู้ตรวจ ได้แก่ สหสัมพันธ์ ICC และ weighted kappa
+- ช่วงความเชื่อมั่นแบบบูตสแตรปที่สุ่มซ้ำได้หลายเฟเซต
+- (เลือกใช้) ให้ AI เรียบเรียงย่อหน้า APA ใหม่ ผ่าน Groq, xAI หรือบริการ GTLab บน Cloudflare โดยส่งเฉพาะตัวเลขสรุป ไม่ส่งคะแนน ผู้ใช้ใส่ API key ของตนเองซึ่งโปรแกรมไม่บันทึก และโปรแกรมตรวจตัวเลขทุกตัวในข้อความที่ได้กลับมา
+
+### ไฟล์ในโฟลเดอร์
+
+| ผู้ใช้ทั่วไปใช้ | สำหรับนักพัฒนาและผู้ตรวจ |
+|---|---|
+| `Run-GTLab.bat` (Windows), `Run-GTLab.command` (macOS), `launch.R` | `R/` ส่วนคำนวณและโค้ดแอป, `app.R` |
+| `examples/` ข้อมูลตัวอย่าง (เปิดจากในแอปได้) | `tests/` ชุดทดสอบ, `validation/` ชุดเทียบกับโปรแกรมอื่น |
+| `README.md`, `LICENSE.txt` | `replication/` สคริปต์ของบทความ JSS, `cloudflare-worker/` บริการ AI, `installer/` สร้างตัวติดตั้ง Windows |
+
+### การอ้างอิง
+Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
+
+DOI ข้างต้นชี้ไปรุ่นล่าสุดเสมอ และแต่ละรุ่นมี DOI ของตนเองบน Zenodo รุ่น 0.3.0 ซึ่งเป็นรุ่นที่บทความ JSS ใช้ (รุ่น 0.3.1 แก้เฉพาะเอกสาร): https://doi.org/10.5281/zenodo.24962856 รายการอ้างอิงด้านวิธีการอยู่ใน `REFERENCES.md`
+
+### สัญญาอนุญาต
+GNU GPL รุ่น 3 หรือใหม่กว่า (`LICENSE.txt`) ใช้ ศึกษา ดัดแปลง และแจกต่อได้ รวมถึงเพื่อการสอนและการวิจัย ฉบับที่ดัดแปลงต้องคงประกาศลิขสิทธิ์ ใช้สัญญาอนุญาตเดียวกัน และเปิดซอร์สโค้ด
+
+[↑ กลับด้านบน](#gtlab-a-generalizability-theory-toolkit-and-shiny-application-in-r) · [English](#en)
