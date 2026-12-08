@@ -17,7 +17,9 @@ Version 0.3.1 · Author: Asst. Prof. Anusorn Koedsri, Office of Registration, Re
 
 You need **R** (free) and an internet connection the first time you start GTLab, which then installs the `shiny` package by itself (a few minutes, once only).
 
-**Windows**
+**Windows – easiest:** download **`GTLab-Setup.exe`** from the [latest release](https://github.com/anusornk/gtlab/releases/latest) and run it. It includes R; nothing else to install. If Windows shows "Windows protected your PC", choose **More info > Run anyway** (the installer is not code-signed).
+
+**Windows – from the source files**
 1. Install R from <https://cran.r-project.org/bin/windows/base/>.
 2. Download GTLab (green **Code** button > **Download ZIP**, or the ZIP from Zenodo) and unzip it.
 3. Double-click **`Run-GTLab.bat`**. GTLab opens in your web browser.
@@ -61,7 +63,7 @@ The app has four steps:
 |---|---|
 | `Run-GTLab.bat` (Windows), `Run-GTLab.command` (macOS), `launch.R` | `R/` calculation engine and app code, `app.R` |
 | `examples/` built-in data sets (also opened from the app) | `tests/` automated tests, `validation/` comparison with other programs |
-| `README.md`, `LICENSE.txt` | `replication/` scripts for the JSS article, `cloudflare-worker/` optional AI service, `installer/` Windows installer build |
+| `README.md`, `LICENSE.txt` | `replication/` scripts that reproduce the results of the accompanying manuscript, `cloudflare-worker/` optional AI service, `installer/` Windows installer build |
 
 ### For R users
 ```r
@@ -76,7 +78,7 @@ Run the tests with `Rscript tests/test_core.R` (and `test_unbalanced.R`, `test_f
 ### How to cite
 Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
 
-This DOI always resolves to the latest version; each version also has its own DOI on Zenodo. Version 0.3.0 (the version described in the JSS article; 0.3.1 changes documentation only): https://doi.org/10.5281/zenodo.24962856. Methods: Cardinet & Tourneur (1985); Cardinet, Johnson & Pini (2010); Brennan (2001); see `REFERENCES.md`.
+This DOI always resolves to the latest version; each version also has its own DOI on Zenodo. Version 0.3.0: https://doi.org/10.5281/zenodo.24962856 (0.3.1 changes documentation only). Methods: Cardinet & Tourneur (1985); Cardinet, Johnson & Pini (2010); Brennan (2001); see `REFERENCES.md`.
 
 ### License
 GNU General Public License v3 or later (`LICENSE.txt`). You may use, study, change, and share GTLab, including for teaching and research; changed versions must keep the copyright notice and the same license, with source code.
@@ -96,7 +98,9 @@ GTLab ประมาณองค์ประกอบความแปรป�
 
 ต้องมีโปรแกรม **R** (ฟรี) และต่ออินเทอร์เน็ตตอนเปิดครั้งแรก เพราะ GTLab จะติดตั้งแพ็กเกจ `shiny` ให้เอง (ใช้เวลาไม่กี่นาที ทำครั้งเดียว)
 
-**Windows**
+**Windows แบบง่ายที่สุด:** ดาวน์โหลด **`GTLab-Setup.exe`** จาก [release ล่าสุด](https://github.com/anusornk/gtlab/releases/latest) แล้วติดตั้ง ตัวติดตั้งรวม R มาให้แล้ว ไม่ต้องลงโปรแกรมอื่น ถ้า Windows ขึ้นว่า "Windows protected your PC" ให้กด **More info > Run anyway** (ตัวติดตั้งยังไม่มีลายเซ็นดิจิทัล)
+
+**Windows แบบใช้ไฟล์ซอร์ส**
 1. ติดตั้ง R จาก <https://cran.r-project.org/bin/windows/base/>
 2. ดาวน์โหลด GTLab (ปุ่มสีเขียว **Code** > **Download ZIP** หรือไฟล์ ZIP จาก Zenodo) แล้วแตกไฟล์
 3. ดับเบิลคลิก **`Run-GTLab.bat`** โปรแกรมจะเปิดในเบราว์เซอร์
@@ -138,12 +142,12 @@ GTLab ประมาณองค์ประกอบความแปรป�
 |---|---|
 | `Run-GTLab.bat` (Windows), `Run-GTLab.command` (macOS), `launch.R` | `R/` ส่วนคำนวณและโค้ดแอป, `app.R` |
 | `examples/` ข้อมูลตัวอย่าง (เปิดจากในแอปได้) | `tests/` ชุดทดสอบ, `validation/` ชุดเทียบกับโปรแกรมอื่น |
-| `README.md`, `LICENSE.txt` | `replication/` สคริปต์ของบทความ JSS, `cloudflare-worker/` บริการ AI, `installer/` สร้างตัวติดตั้ง Windows |
+| `README.md`, `LICENSE.txt` | `replication/` สคริปต์ทำซ้ำผลของต้นฉบับบทความ, `cloudflare-worker/` บริการ AI, `installer/` สร้างตัวติดตั้ง Windows |
 
 ### การอ้างอิง
 Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
 
-DOI ข้างต้นชี้ไปรุ่นล่าสุดเสมอ และแต่ละรุ่นมี DOI ของตนเองบน Zenodo รุ่น 0.3.0 ซึ่งเป็นรุ่นที่บทความ JSS ใช้ (รุ่น 0.3.1 แก้เฉพาะเอกสาร): https://doi.org/10.5281/zenodo.24962856 รายการอ้างอิงด้านวิธีการอยู่ใน `REFERENCES.md`
+DOI ข้างต้นชี้ไปรุ่นล่าสุดเสมอ และแต่ละรุ่นมี DOI ของตนเองบน Zenodo รุ่น 0.3.0: https://doi.org/10.5281/zenodo.24962856 (รุ่น 0.3.1 แก้เฉพาะเอกสาร) รายการอ้างอิงด้านวิธีการอยู่ใน `REFERENCES.md`
 
 ### สัญญาอนุญาต
 GNU GPL รุ่น 3 หรือใหม่กว่า (`LICENSE.txt`) ใช้ ศึกษา ดัดแปลง และแจกต่อได้ รวมถึงเพื่อการสอนและการวิจัย ฉบับที่ดัดแปลงต้องคงประกาศลิขสิทธิ์ ใช้สัญญาอนุญาตเดียวกัน และเปิดซอร์สโค้ด
