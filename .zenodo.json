@@ -1,0 +1,31 @@
+{
+  "upload_type": "software",
+  "title": "GTLab: A Generalizability Theory Toolkit and Shiny Application in R",
+  "version": "0.3.1",
+  "language": "eng",
+  "access_right": "open",
+  "license": "GPL-3.0-or-later",
+  "creators": [
+    {
+      "name": "Koedsri, Anusorn",
+      "affiliation": "Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University, Nonthaburi, Thailand",
+      "orcid": "0000-0002-1772-5433"
+    }
+  ],
+  "description": "<p>GTLab is an open-source re-implementation, in R, of the generalizability theory (G theory) methods of EduG (Cardinet–Tourneur approach). The calculation engine uses base R only; a Shiny application guides users through describing the study, adding data, and reading the results.</p><ul><li>Crossed and nested designs with up to eight random, fixed, or finite facets; symmetry (any facet can be the object of measurement).</li><li>Variance components by the analysis of variance for complete data, and by restricted maximum likelihood (REML) or Henderson's Method 1 when scores are missing and all facets are random.</li><li>Relative and absolute coefficients, Phi(lambda) for a cut score, decision studies, G-Facets analyses, rater-agreement statistics (ICC, weighted kappa).</li><li>Bootstrap intervals that can resample several facets.</li><li>Export of an R script that reproduces each analysis; an APA-style results paragraph written from the estimates, with optional rewording by a language model whose numbers are checked.</li><li>Automated test suite, validation kit for comparison with other G theory programs, and replication scripts for an accompanying manuscript.</li></ul><p>GTLab uses no code from EduG.</p>",
+  "keywords": [
+    "generalizability theory",
+    "G theory",
+    "variance components",
+    "restricted maximum likelihood",
+    "reliability",
+    "inter-rater agreement",
+    "bootstrap",
+    "EduG",
+    "Shiny",
+    "R",
+    "educational measurement",
+    "psychometrics"
+  ],
+  "notes": "Developed at Sukhothai Thammathirat Open University (STOU), Thailand."
+}
