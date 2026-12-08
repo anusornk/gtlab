@@ -1,4 +1,4 @@
-# GTLab: a Generalizability Theory workbench for educational measurement (Asst. Prof. Anusorn Koedsri)
+# GTLab: a Generalizability Theory toolkit and Shiny application in R (Asst. Prof. Anusorn Koedsri)
 # Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan).
 # Run:  double-click Run-EduG.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
 library(shiny)
@@ -84,6 +84,8 @@ ui <- fluidPage(
           fileInput("file", "Upload your data file (.csv, .txt, .dat)", accept = c(".csv", ".txt", ".dat")),
           textAreaInput("paste", "…or paste data here, then press the button", "", rows = 3, width = "100%"),
           actionButton("use_paste", "Use pasted data")),
+        conditionalPanel("input.dtype != 'ss'",
+          checkboxInput("allow_missing", "Some scores are missing (unbalanced data; needs every facet random, i.e. universe INF)", FALSE)),
         actionButton("clear_data", "Remove data"),
         uiOutput("data_source"), uiOutput("data_check")),
       tags$details(class = "gt-card", tags$summary(strong("Advanced options (optional)")),
@@ -92,6 +94,7 @@ ui <- fluidPage(
         textAreaInput("opt", "What-if: one line per scenario, for example R=5 or T=6, R=2 (leave empty for automatic suggestions)", "", rows = 3, width = "100%"),
         textInput("gfac", "G-Facets: label(s) of instrumentation facet(s) to check level by level, for example T", ""),
         checkboxInput("do_ci", "Add 95% bootstrap interval for Coef_G and agreement statistics between raters (a few seconds)", TRUE),
+        textInput("ci_facets", "Bootstrap: facet label(s) to resample, for example PI to resample persons and items (empty = persons only)", ""),
         textInput("means", "Means: facet sets separated by commas, for example P, T, PT", "")),
       actionButton("run", "Run analysis →", class = "btn-primary")),
     tabPanel("4 Results", br(),
@@ -243,8 +246,11 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
     dt <- input$dtype %||% "raw"
     if ((dt == "wide" && is.null(rv$wide)) || (dt != "wide" && is.null(rv$lines))) return(list(state = "wait", msg = sprintf("No data yet. Your design needs %s scores.", format(prod(fac$n), big.mark = ","))))
     tryCatch({
-      if (dt != "ss") { arr <- read_scores(if (dt == "wide") wide_to_long(rv$wide, fac) else rv$lines, fac); an <- gt_analyze(fac, arr = arr)
-        list(state = "ok", an = an, arr = arr, msg = sprintf("%s of %s scores found · every facet combination is present · no missing values", format(length(arr), big.mark = ","), format(prod(fac$n), big.mark = ","))) }
+      if (dt != "ss") { am <- isTRUE(input$allow_missing)
+        arr <- read_scores(if (dt == "wide") wide_to_long(rv$wide, fac, am) else rv$lines, fac, am); an <- gt_analyze(fac, arr = arr)
+        nobs <- sum(!is.na(arr))
+        list(state = "ok", an = an, arr = arr, msg = if (nobs == length(arr)) sprintf("%s of %s scores found · every facet combination is present · no missing values", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","))
+          else sprintf("%s of %s scores found · %s missing · estimated by Henderson's Method 1 (unbalanced random model); D-study sizes use harmonic means", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","))) }
       else { s <- read_ss(rv$lines); an <- gt_analyze(fac, ss = setNames(s$ss, s$src), df = s$df)
         list(state = "ok", an = an, msg = sprintf("%d sources of variance found.", length(s$src))) }
     }, error = function(e) list(state = "bad", msg = paste0(conditionMessage(e), " Check the numbers of levels in step 2 and that every row has a score.")))
@@ -264,7 +270,7 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       if (is.null(md) || inherits(md, "error")) return(list(error = if (inherits(md, "error")) conditionMessage(md) else "Describe your study first."))
       if (dc$state != "ok") return(list(error = dc$msg))
       an <- dc$an; gs <- gt_gstudy(an, md)
-      raw <- !is.na(an$grand_mean)
+      raw <- !is.na(an$grand_mean) && !isTRUE(an$unbalanced)
       phi <- if (isTRUE(input$do_phi) && raw && !is.na(input$lambda %||% NA)) gt_phi_lambda(gs, input$lambda)
       otxt <- if (nzchar(trimws(input$opt %||% ""))) input$opt else auto_options(fac)
       opt <- if (nzchar(trimws(otxt))) tryCatch(optimization_table(an, md, parse_options(otxt)), error = function(e) NULL)
@@ -273,9 +279,9 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       txt <- tryCatch(build_report(input$title %||% "Study", fac, md, an, TRUE, TRUE, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list()),
                       error = function(e) paste("Could not build the full report:", conditionMessage(e)))
       ag <- if (raw) tryCatch(agreement(dc$arr, fac, md), error = function(e) NULL)
-      ci <- if (raw && !isFALSE(input$do_ci)) tryCatch(gt_ci(function(a) { g <- gt_gstudy(gt_analyze(fac, arr = a), md); c(g$coef_rel, g$coef_abs) }, dc$arr, fac, md), error = function(e) NULL)
+      ci <- if (!is.na(an$grand_mean) && !isFALSE(input$do_ci)) tryCatch(gt_ci(function(a) { g <- gt_gstudy(gt_analyze(fac, arr = a), md); c(g$coef_rel, g$coef_abs) }, dc$arr, fac, md, facets = { cf <- strsplit(gsub("[^A-Za-z]", "", input$ci_facets %||% ""), "")[[1]]; if (length(cf)) cf }), error = function(e) NULL)
       txt <- paste0(txt, agreement_text(ag), if (!is.null(ci)) sprintf("\n\nBootstrap 95%% interval (%d resamples of %s): Coef_G relative %.3f to %.3f; absolute %.3f to %.3f",
-        ci$B, paste(fac$name[match(md$D, fac$letter)], collapse = ""), ci$q[1, 1], ci$q[2, 1], ci$q[1, 2], ci$q[2, 2]) else "")
+        ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " + "), ci$q[1, 1], ci$q[2, 1], ci$q[1, 2], ci$q[2, 2]) else "")
       list(fac = fac, md = md, an = an, gs = gs, phi = phi, opt = opt, ag = ag, ci = ci, text = txt, title = input$title %||% "Study")
     })
   })

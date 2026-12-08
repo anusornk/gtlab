@@ -137,6 +137,7 @@ gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL) {
   if (!is.null(arr)) {
     if (!identical(as.integer(dim(arr)), as.integer(fac$n)))
       stop("The data array does not match the declared numbers of levels.")
+    if (anyNA(arr)) return(gt_henderson(fac, arr))
     SS <- gt_ss_raw(fac, srcs, arr)
     DF <- vapply(srcs, `[[`, 0, "df")
     gm <- mean(arr)
@@ -170,6 +171,60 @@ gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL) {
                  grand_mean = gm, arr = arr), class = "gt_anova")
 }
 
+
+# ---- 2b. Unbalanced data: Henderson (1953) Method 1 --------------------------
+# Used automatically by gt_analyze() when the data array contains NA (missing
+# cells). Random universes only. Each "term" T_c = sum_l S_l^2 / n_l over the
+# levels l of effect set c; E[T_c] is linear in the variance components and in
+# mu^2.  Subtracting the grand-mean term removes mu^2, leaving a square linear
+# system that is solved for the components.  When the data are balanced the
+# solution equals the usual ANOVA (expected-mean-square) estimate.
+
+gt_cell_key <- function(obs, n, S) {            # mixed-radix key of the facets in S
+  if (!length(S)) return(rep(1, nrow(obs)))
+  k <- rep(0, nrow(obs))
+  for (f in S) k <- k * n[f] + (obs[, f] - 1)
+  k + 1
+}
+gt_cnt <- function(k) { m <- match(k, unique(k)); tabulate(m)[m] }
+
+gt_effective_n <- function(fac, obs) {
+  vapply(seq_len(fac$m), function(f) {
+    kk <- gt_cell_key(obs, fac$n, setdiff(seq_len(fac$m), f))
+    cn <- tabulate(match(kk, unique(kk)))
+    1 / mean(1 / cn)
+  }, 0)
+}
+
+gt_henderson <- function(fac, arr) {
+  if (any(is.finite(fac$N)))
+    stop("Missing scores can be handled only when every facet is random (universe size INF). With fixed or finite facets, please complete the data or remove the incomplete units.")
+  srcs <- gt_sources(fac); ns <- length(srcs); names(srcs) <- vapply(srcs, `[[`, "", "name")
+  m <- fac$m; ok <- which(!is.na(arr))
+  obs <- if (m == 1) matrix(ok, ncol = 1) else which(!is.na(arr), arr.ind = TRUE)
+  y <- as.vector(arr[ok]); N <- length(y)
+  if (N < ns + 1) stop("Too few observed scores to estimate all variance components.")
+  Kset <- lapply(srcs, function(s) match(s$K, fac$letter))
+  Tc <- function(S) { k <- gt_cell_key(obs, fac$n, S); g <- match(k, unique(k))
+    sum(as.vector(rowsum(y, g))^2 / tabulate(g)) }
+  coef <- function(S, Tt) { nl <- gt_cnt(gt_cell_key(obs, fac$n, S))
+    nlu <- gt_cnt(gt_cell_key(obs, fac$n, union(S, Tt))); sum(nlu / nl) }
+  T0 <- Tc(integer(0)); M <- matrix(0, ns, ns); rhs <- numeric(ns)
+  for (a in seq_len(ns)) {
+    rhs[a] <- Tc(Kset[[a]]) - T0
+    for (b in seq_len(ns)) M[a, b] <- coef(Kset[[a]], Kset[[b]]) - coef(integer(0), Kset[[b]])
+  }
+  v <- tryCatch(solve(M, rhs), error = function(e)
+    stop("The pattern of missing scores leaves some variance components inestimable (the system is singular). Check that every facet level has data in several combinations."))
+  names(v) <- names(srcs)
+  fe <- fac; fe$n <- gt_effective_n(fac, obs)      # harmonic-mean n for D-study formulas
+  structure(list(fac = fe, fac_declared = fac, srcs = srcs, SS = rep(NA_real_, ns),
+                 df = rep(NA_real_, ns), MS = rep(NA_real_, ns), rand = v, mixed = v,
+                 corr = v, se = rep(NA_real_, ns), active = rep(TRUE, ns),
+                 grand_mean = mean(y), arr = arr, unbalanced = TRUE,
+                 n_obs = N, n_cells = prod(fac$n)), class = "gt_anova")
+}
+
 # ---- 3. Measurement design, G study, Phi(lambda) ----------------------------
 
 gt_parse_measurement <- function(txt, fac) {
@@ -200,7 +255,15 @@ gt_gstudy <- function(an, md) {
     s <- srcs[[i]]
     inD <- all(s$K %in% D); hasD <- any(s$K %in% D); hasI <- any(s$K %in% I)
     nI <- fac$n[match(intersect(s$K, I), fac$letter)]
-    adj <- (if (length(nI)) 1 / prod(nI) else 1) * gt_fpc(fac, intersect(s$A, I))
+    # The highest-order source is confounded with residual error (Brennan, 2001):
+    # random noise does not sum to zero over a fixed facet, so fixed facets
+    # (n = N) are left out of its finite-population correction.
+    fpcA <- intersect(s$A, I)
+    if (all(fac$letter %in% s$A)) {
+      fpcA <- setdiff(fpcA, fac$letter[is.finite(fac$N) & fac$n >= fac$N])
+      if (an$active[i]) used[i] <- max(0, an$mixed[i])  # residual: no Whimbey shrinkage
+    }
+    adj <- (if (length(nI)) 1 / prod(nI) else 1) * gt_fpc(fac, fpcA)
     if (inD) tru[i] <- used[i]
     if (hasD && hasI) rel[i] <- used[i] * adj
     if (hasI) abs[i] <- used[i] * adj
@@ -302,16 +365,18 @@ gt_array_from_vector <- function(v, fac) {
   aperm(array(v, dim = rev(fac$n)), rev(seq_len(fac$m)))
 }
 
-gt_array_from_long <- function(df, fac, value = "score") {
+gt_array_from_long <- function(df, fac, value = "score", allow_missing = FALSE) {
   need <- c(fac$letter, value)
   if (!all(need %in% names(df))) stop(sprintf("Columns required: %s", paste(need, collapse = ", ")))
   lev <- lapply(fac$letter, function(l) sort(unique(df[[l]])))
   if (any(lengths(lev) != fac$n)) stop("Number of distinct levels in the file differs from the declared design.")
   arr <- array(NA_real_, dim = fac$n)
   idx <- do.call(cbind, lapply(seq_len(fac$m), function(k) match(df[[fac$letter[k]]], lev[[k]])))
+  if (anyDuplicated(idx)) stop("Duplicate rows found for some facet combinations.")
   arr[idx] <- df[[value]]
-  if (anyNA(arr)) stop("Data are incomplete or unbalanced: some facet combinations have no score.")
-  if (nrow(df) != prod(fac$n)) stop("Duplicate rows found for some facet combinations.")
+  if (anyNA(arr) && !allow_missing)
+    stop("Data are incomplete: some facet combinations have no score. If scores are truly missing, tick 'Some scores are missing' (random facets only).")
+  if (allow_missing && all(is.na(arr))) stop("No scores found.")
   arr
 }
 

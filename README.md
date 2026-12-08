@@ -1,4 +1,4 @@
-# GTLab: A Generalizability Theory Workbench for Educational Measurement
+# GTLab: A Generalizability Theory Toolkit and Shiny Application in R
 
 **Asst. Prof. Anusorn Koedsri**
 
@@ -56,7 +56,7 @@ Optimization (D study สูงสุดตามจำนวน option ที�
 ข้อมูลทั้งสองชุดมาจากแพ็กเกจ R `gtheory` (CRAN) ที่นำข้อมูลของ Brennan (2001) มาเผยแพร่
 
 ## การตรวจสอบ
-`Rscript tests/test_core.R` — 20 รายการ รวมตัวอย่างในคู่มือ (0.250/0.225), เทียบ SS กับ `aov()/lm()`,
+`Rscript tests/test_core.R` — 27 รายการ รวมตัวอย่างในคู่มือ (0.250/0.225), เทียบ SS กับ `aov()/lm()`,
 Coef_G ใน P x I แบบ random เท่ากับ Cronbach's alpha, และสูตรของ Brennan สำหรับ p x (r:t) เมื่อ T fixed
 
 ## ข้อจำกัด
@@ -75,5 +75,11 @@ Coef_G ใน P x I แบบ random เท่ากับ Cronbach's alpha, แ
 - ช่วงความเชื่อมั่น 95% ของ Coef_G ด้วย bootstrap (สุ่มนักเรียน 500 ครั้ง) ปิดได้ใน Advanced options
 - ทั้งสองส่วนบันทึกอยู่ในรายงาน .txt ด้วย (ต้องรีสตาร์ทแอปหลังอัปเดตไฟล์)
 
+## เพิ่มใน v0.2.0
+- **ข้อมูลสูญหาย (unbalanced)**: ติ๊ก "Some scores are missing" ในขั้น Add data เว้นเซลล์ที่ไม่มีคะแนนให้ว่าง (หรือเขียน NA) โปรแกรมจะประมาณ variance components ด้วยวิธี Henderson Method 1 และใช้ค่าเฉลี่ยฮาร์โมนิกของจำนวนระดับในสูตร D study ใช้ได้เฉพาะเมื่อทุกเฟเซตเป็น random (universe = INF) เพราะ fixed/finite ต้องการข้อมูลครบ ส่วนความสอดคล้องระหว่างผู้ตรวจจะไม่ถูกคำนวณเมื่อมีข้อมูลสูญหาย
+- **Bootstrap หลายเฟเซต**: ช่อง "Bootstrap: facet label(s) to resample" เช่น `PI` สุ่มทั้งผู้สอบและข้อสอบ ค่าเริ่มต้น (ว่าง) สุ่มเฉพาะผู้สอบเหมือนเดิม ผลจำลองใน `validation/coverage_results.md` ชี้ว่าสุ่มเฉพาะผู้สอบทำให้ช่วงของสัมประสิทธิ์สัมบูรณ์แคบเกินไป (ครอบคลุม 85–87% แทน 95%) การสุ่มสองเฟเซตเข้าใกล้ 95% มากกว่า ตรวจแล้วเฉพาะดีไซน์ P x I แบบ random
+- **ชุดตรวจสอบ** `validation/`: `run_validation.R` สร้างตัวเลขจากตัวอย่างทั้ง 12 ชุดพร้อมแม่แบบให้กรอกค่าจาก EduG/urGENOVA แล้ว `compare.R` เทียบให้ ดู `validation/VALIDATION.md`
+- `Rscript tests/test_unbalanced.R` — 17 รายการ: Henderson เท่ากับ ANOVA เมื่อข้อมูลครบ (4 ดีไซน์) และกู้ค่าจริงเมื่อสูญหาย 25%
+
 ## ใบอนุญาต
-© 2026 Anusorn Koedsri — CC BY-NC 4.0 (ใช้ ดัดแปลง และแจกต่อได้เพื่อการศึกษา/วิจัยที่ไม่แสวงหากำไร โดยให้เครดิตและอ้างอิง) รายละเอียดใน `LICENSE.txt`
+© 2026 Anusorn Koedsri — GNU GPL v3 หรือใหม่กว่า (ใช้ ศึกษา ดัดแปลง และแจกต่อได้ รวมถึงเพื่อการสอนและวิจัย โดยต้องคงประกาศลิขสิทธิ์และใช้สัญญาอนุญาตเดียวกัน พร้อมเปิดซอร์สโค้ด และขอให้อ้างอิง) รายละเอียดใน `LICENSE.txt`

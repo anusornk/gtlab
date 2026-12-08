@@ -93,3 +93,10 @@ p <- gt_phi_lambda(gs, 4.5)
 ok(p$restricted && round(p$raw, 3) == 0.698 && round(p$value, 3) == 0.723, "cut score 4.5: raw 0.698, restricted 0.723 (guide)")
 ok(all(round(an$rand[1:5], 4) == c(0.4731, 0.3252, 0.5596, 0.6475, 2.3802)), "variance components equal Brennan (2001)")
 cat("\nAll tests passed.\n")
+
+## Fixed facet in the highest-order interaction (residual stays in error)
+set.seed(11); a <- array(rnorm(40*6*2), c(40,6,2)); a <- a + rnorm(40)
+fc <- gt_facets(c("P","I","R"), c("P","I","R"), c(40,6,2), c(Inf,Inf,2))
+an <- gt_analyze(fc, arr=a); gs <- gt_gstudy(an, gt_parse_measurement("P/IR", fc))
+ok(near(gs$var_rel, (max(0,an$corr[match("PI",names(an$srcs))])/6) + max(0,an$mixed[match("PIR",names(an$srcs))])/12, 1e-9),
+   "R fixed: relative error = PI/ni + PIR,e/(ni*nr) (Brennan 2001)")

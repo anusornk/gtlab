@@ -27,6 +27,7 @@ ag_wkappa <- function(a, b, cats) {
 }
 
 agreement <- function(arr, fac, md) {
+  if (anyNA(arr)) return(NULL)   # agreement statistics need complete data
   r <- ag_pick_rater(fac, md); if (is.null(r)) return(NULL)
   dD <- match(md$D, fac$letter); k <- fac$n[r]
   agg <- apply(arr, c(dD, r), mean)
@@ -72,14 +73,26 @@ agreement_text <- function(ag) {
 }
 
 # Bootstrap 95% interval of Coef_G, resampling the objects of differentiation
-gt_ci <- function(an_fun, arr, fac, md, B = 500, seed = 1) {
-  if (length(md$D) != 1) return(NULL)
-  d <- match(md$D, fac$letter); if (length(fac$nest[[d]])) return(NULL)
-  n <- fac$n[d]; if (n < 10) return(NULL)
+gt_ci <- function(an_fun, arr, fac, md, B = 500, seed = 1, facets = NULL) {
+  # facets = NULL : resample the objects of measurement (md$D) only  (the default, 0.1.x behaviour)
+  # facets = c("P","I") : resample the levels of several crossed facets independently (0.2.0)
+  fl <- if (is.null(facets)) md$D else facets
+  if (!length(fl) || (is.null(facets) && length(md$D) != 1)) return(NULL)
+  d <- match(fl, fac$letter); if (anyNA(d)) return(NULL)
+  if (any(lengths(fac$nest[d]) > 0)) return(NULL)          # nested facets follow their parent
+  if (any(fac$n[d] < (if (is.null(facets)) 10 else 5))) return(NULL)
   set.seed(seed)
   est <- function(a) tryCatch(an_fun(a), error = function(e) c(NA_real_, NA_real_))
-  idx <- function(s) { l <- rep(list(TRUE), length(dim(arr))); l[[d]] <- s; l }
-  bt <- t(replicate(B, est(do.call(`[`, c(list(arr), idx(sample(n, replace = TRUE)), list(drop = FALSE))))))
+  one <- function() {
+    a <- arr
+    for (k in d) {
+      l <- rep(list(TRUE), length(dim(a))); l[[k]] <- sample(dim(a)[k], replace = TRUE)
+      a <- do.call(`[`, c(list(a), l, list(drop = FALSE)))
+    }
+    est(a)
+  }
+  bt <- t(replicate(B, one()))
   bt <- bt[stats::complete.cases(bt), , drop = FALSE]; if (nrow(bt) < 50) return(NULL)
-  q <- apply(bt, 2, stats::quantile, c(.025, .975)); colnames(q) <- c("relative", "absolute"); list(q = q, B = nrow(bt))
+  q <- apply(bt, 2, stats::quantile, c(.025, .975)); colnames(q) <- c("relative", "absolute")
+  list(q = q, B = nrow(bt), facets = fl)
 }

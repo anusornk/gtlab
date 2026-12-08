@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use GTLab, please cite it as below."
-title: "GTLab: A generalizability theory workbench for educational measurement"
-version: 0.1.2
+title: "GTLab: A generalizability theory toolkit and Shiny application in R"
+version: 0.2.0
 type: software
-license: CC-BY-NC-4.0
+license: GPL-3.0-or-later
 authors:
   - family-names: Koedsri
     given-names: Anusorn

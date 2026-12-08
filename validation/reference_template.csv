@@ -1,0 +1,59 @@
+"example","design","measurement","source","ref_program","ref_SS","ref_MS","ref_var_random","ref_var_corrected","ref_coef_rel","ref_coef_abs"
+"01_Brennan4_Px(R-in-T)_T-fixed","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","P/TR","P","",NA,NA,NA,NA,NA,NA
+"01_Brennan4_Px(R-in-T)_T-fixed","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","P/TR","T","",NA,NA,NA,NA,NA,NA
+"01_Brennan4_Px(R-in-T)_T-fixed","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","P/TR","PT","",NA,NA,NA,NA,NA,NA
+"01_Brennan4_Px(R-in-T)_T-fixed","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","P/TR","R:T","",NA,NA,NA,NA,NA,NA
+"01_Brennan4_Px(R-in-T)_T-fixed","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","P/TR","PR:T","",NA,NA,NA,NA,NA,NA
+"02_Brennan4_Px(R-in-T)_T-random","Persons;P;10;INF ; Tasks;T;3;INF ; Raters;R:T;4;INF","P/TR","P","",NA,NA,NA,NA,NA,NA
+"02_Brennan4_Px(R-in-T)_T-random","Persons;P;10;INF ; Tasks;T;3;INF ; Raters;R:T;4;INF","P/TR","T","",NA,NA,NA,NA,NA,NA
+"02_Brennan4_Px(R-in-T)_T-random","Persons;P;10;INF ; Tasks;T;3;INF ; Raters;R:T;4;INF","P/TR","PT","",NA,NA,NA,NA,NA,NA
+"02_Brennan4_Px(R-in-T)_T-random","Persons;P;10;INF ; Tasks;T;3;INF ; Raters;R:T;4;INF","P/TR","R:T","",NA,NA,NA,NA,NA,NA
+"02_Brennan4_Px(R-in-T)_T-random","Persons;P;10;INF ; Tasks;T;3;INF ; Raters;R:T;4;INF","P/TR","PR:T","",NA,NA,NA,NA,NA,NA
+"03_Brennan4_Px(R-in-T)_differentiate-tasks","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","T/PR","P","",NA,NA,NA,NA,NA,NA
+"03_Brennan4_Px(R-in-T)_differentiate-tasks","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","T/PR","T","",NA,NA,NA,NA,NA,NA
+"03_Brennan4_Px(R-in-T)_differentiate-tasks","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","T/PR","PT","",NA,NA,NA,NA,NA,NA
+"03_Brennan4_Px(R-in-T)_differentiate-tasks","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","T/PR","R:T","",NA,NA,NA,NA,NA,NA
+"03_Brennan4_Px(R-in-T)_differentiate-tasks","Persons;P;10;INF ; Tasks;T;3;3 ; Raters;R:T;4;INF","T/PR","PR:T","",NA,NA,NA,NA,NA,NA
+"04_Brennan4_derived_PxT","Persons;P;10;INF ; Tasks;T;3;INF","P/T","P","",NA,NA,NA,NA,NA,NA
+"04_Brennan4_derived_PxT","Persons;P;10;INF ; Tasks;T;3;INF","P/T","T","",NA,NA,NA,NA,NA,NA
+"04_Brennan4_derived_PxT","Persons;P;10;INF ; Tasks;T;3;INF","P/T","PT","",NA,NA,NA,NA,NA,NA
+"05_Brennan4_task1_PxR","Persons;P;10;INF ; Raters;R;4;INF","P/R","P","",NA,NA,NA,NA,NA,NA
+"05_Brennan4_task1_PxR","Persons;P;10;INF ; Raters;R;4;INF","P/R","R","",NA,NA,NA,NA,NA,NA
+"05_Brennan4_task1_PxR","Persons;P;10;INF ; Raters;R;4;INF","P/R","PR","",NA,NA,NA,NA,NA,NA
+"06_Rajaratnam_Px(I-in-H)_H-fixed","Persons;P;8;INF ; Subtests;H;3;3 ; Items;I:H;2;INF","P/HI","P","",NA,NA,NA,NA,NA,NA
+"06_Rajaratnam_Px(I-in-H)_H-fixed","Persons;P;8;INF ; Subtests;H;3;3 ; Items;I:H;2;INF","P/HI","H","",NA,NA,NA,NA,NA,NA
+"06_Rajaratnam_Px(I-in-H)_H-fixed","Persons;P;8;INF ; Subtests;H;3;3 ; Items;I:H;2;INF","P/HI","PH","",NA,NA,NA,NA,NA,NA
+"06_Rajaratnam_Px(I-in-H)_H-fixed","Persons;P;8;INF ; Subtests;H;3;3 ; Items;I:H;2;INF","P/HI","I:H","",NA,NA,NA,NA,NA,NA
+"06_Rajaratnam_Px(I-in-H)_H-fixed","Persons;P;8;INF ; Subtests;H;3;3 ; Items;I:H;2;INF","P/HI","PI:H","",NA,NA,NA,NA,NA,NA
+"07_Rajaratnam_Px(I-in-H)_H-random","Persons;P;8;INF ; Subtests;H;3;INF ; Items;I:H;2;INF","P/HI","P","",NA,NA,NA,NA,NA,NA
+"07_Rajaratnam_Px(I-in-H)_H-random","Persons;P;8;INF ; Subtests;H;3;INF ; Items;I:H;2;INF","P/HI","H","",NA,NA,NA,NA,NA,NA
+"07_Rajaratnam_Px(I-in-H)_H-random","Persons;P;8;INF ; Subtests;H;3;INF ; Items;I:H;2;INF","P/HI","PH","",NA,NA,NA,NA,NA,NA
+"07_Rajaratnam_Px(I-in-H)_H-random","Persons;P;8;INF ; Subtests;H;3;INF ; Items;I:H;2;INF","P/HI","I:H","",NA,NA,NA,NA,NA,NA
+"07_Rajaratnam_Px(I-in-H)_H-random","Persons;P;8;INF ; Subtests;H;3;INF ; Items;I:H;2;INF","P/HI","PI:H","",NA,NA,NA,NA,NA,NA
+"08_Rajaratnam_subtest2_PxI","Persons;P;8;INF ; Items;I;4;INF","P/I","P","",NA,NA,NA,NA,NA,NA
+"08_Rajaratnam_subtest2_PxI","Persons;P;8;INF ; Items;I;4;INF","P/I","I","",NA,NA,NA,NA,NA,NA
+"08_Rajaratnam_subtest2_PxI","Persons;P;8;INF ; Items;I;4;INF","P/I","PI","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","P","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","I","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","O","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","PI","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","PO","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","IO","",NA,NA,NA,NA,NA,NA
+"09_Primer-style_PxIxO_random","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;INF","P/IO","PIO","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","P","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","I","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","O","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","PI","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","PO","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","IO","",NA,NA,NA,NA,NA,NA
+"10_Primer-style_PxIxO_O-fixed","Persons;P;20;INF ; Items;I;6;INF ; Occasions;O;2;2","P/IO","PIO","",NA,NA,NA,NA,NA,NA
+"11_Primer-style_Px(I-in-O)","Persons;P;20;INF ; Occasions;O;2;INF ; Items;I:O;5;INF","P/OI","P","",NA,NA,NA,NA,NA,NA
+"11_Primer-style_Px(I-in-O)","Persons;P;20;INF ; Occasions;O;2;INF ; Items;I:O;5;INF","P/OI","O","",NA,NA,NA,NA,NA,NA
+"11_Primer-style_Px(I-in-O)","Persons;P;20;INF ; Occasions;O;2;INF ; Items;I:O;5;INF","P/OI","PO","",NA,NA,NA,NA,NA,NA
+"11_Primer-style_Px(I-in-O)","Persons;P;20;INF ; Occasions;O;2;INF ; Items;I:O;5;INF","P/OI","I:O","",NA,NA,NA,NA,NA,NA
+"11_Primer-style_Px(I-in-O)","Persons;P;20;INF ; Occasions;O;2;INF ; Items;I:O;5;INF","P/OI","PI:O","",NA,NA,NA,NA,NA,NA
+"12_Primer-style_(P-in-S)xI_schools","Schools;S;8;INF ; Persons;P:S;6;INF ; Items;I;5;INF","SP/I","S","",NA,NA,NA,NA,NA,NA
+"12_Primer-style_(P-in-S)xI_schools","Schools;S;8;INF ; Persons;P:S;6;INF ; Items;I;5;INF","SP/I","I","",NA,NA,NA,NA,NA,NA
+"12_Primer-style_(P-in-S)xI_schools","Schools;S;8;INF ; Persons;P:S;6;INF ; Items;I;5;INF","SP/I","P:S","",NA,NA,NA,NA,NA,NA
+"12_Primer-style_(P-in-S)xI_schools","Schools;S;8;INF ; Persons;P:S;6;INF ; Items;I;5;INF","SP/I","SI","",NA,NA,NA,NA,NA,NA
+"12_Primer-style_(P-in-S)xI_schools","Schools;S;8;INF ; Persons;P:S;6;INF ; Items;I;5;INF","SP/I","PI:S","",NA,NA,NA,NA,NA,NA

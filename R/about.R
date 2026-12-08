@@ -1,16 +1,15 @@
 # Branding, credits and APA 7th-edition reference list (single source for the app and REFERENCES.md)
 APP_NAME    <- "GTLab"
-APP_FULL    <- "GTLab: A Generalizability Theory Workbench for Educational Measurement"
-APP_TITLE_APA <- "GTLab: A generalizability theory workbench for educational measurement"
+APP_FULL    <- "GTLab: A Generalizability Theory Toolkit and Shiny Application in R"
+APP_TITLE_APA <- "GTLab: A generalizability theory toolkit and Shiny application in R"
 APP_AUTHOR  <- "Asst. Prof. Anusorn Koedsri"
 APP_AFFIL   <- "Office of Registration and Evaluation, Sukhothai Thammathirat Open University (STOU), Nonthaburi, Thailand"
-APP_VERSION <- "0.1.2"
+APP_VERSION <- "0.2.0"
 APP_DESC    <- "Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan)."
 APP_LICENSE <- c(
   "Copyright \u00a9 2026 Anusorn Koedsri.",
-  "GTLab is licensed under the Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/",
-  "You may use, share and adapt GTLab for non-commercial purposes, including teaching, education and research, provided you give appropriate credit (please cite it, see 'How to cite'), link to the licence and indicate any changes.",
-  "Commercial use requires written permission from the author.",
+  "GTLab is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version: https://www.gnu.org/licenses/gpl-3.0.html",
+  "You may use, study, share and change GTLab, including for teaching and research, as long as copies and modified versions keep the copyright and licence notices and are distributed under the same licence with their source code. Please cite GTLab when you use it (see 'How to cite').",
   "GTLab is provided \"as is\", without warranty of any kind. Third-party components (R, shiny) remain under their own licences, and example data sets derived from Brennan (2001) and Rajaratnam et al. keep their original terms.")
 APP_NOTE    <- "GTLab is an independent re-implementation written from published methods. It uses no code from the original EduG program and is not affiliated with the authors or distributors of EduG."
 

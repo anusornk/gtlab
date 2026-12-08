@@ -1,6 +1,6 @@
 GTLab third-party notices
 
-GTLab's own code (app.R, R/, tests/, installer/ scripts, README) is (c) 2026 Anusorn Koedsri under CC BY-NC 4.0 (see LICENSE.txt).
+GTLab's own code (app.R, R/, tests/, installer/ scripts, README) is (c) 2026 Anusorn Koedsri under the GNU GPL v3 or later (see LICENSE.txt).
 
 Components GTLab uses, each under its own licence, not relicensed by GTLab:
 - R (https://www.r-project.org/) - GNU GPL v2 or v3. The Windows installer bundles a portable copy of R; its licence text ships in the R folder (R\doc\COPYING). Source: https://cran.r-project.org/

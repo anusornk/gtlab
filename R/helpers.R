@@ -18,18 +18,18 @@ parse_design_text <- function(txt) {
             n = as.numeric(vapply(p, `[`, "", 3)), N = vapply(vapply(p, `[`, "", 4), parse_universe, 0))
 }
 
-read_scores <- function(lines, fac) {
+read_scores <- function(lines, fac, allow_missing = FALSE) {
   lines <- clean_lines(lines)
   lines <- lines[nzchar(trimws(lines))]
   tok <- strsplit(trimws(lines[1]), "[;,\t ]+")[[1]]
-  if (anyNA(suppressWarnings(as.numeric(tok)))) {
+  if (anyNA(suppressWarnings(as.numeric(tok[!tok %in% c("NA", ".")])))) {
     sep <- if (grepl(";", lines[1])) ";" else if (grepl("\t", lines[1])) "\t" else ","
     df <- utils::read.table(text = lines, header = TRUE, sep = sep, stringsAsFactors = FALSE, strip.white = TRUE)
     val <- if ("score" %in% names(df)) "score" else names(df)[ncol(df)]
-    gt_array_from_long(df, fac, val)
+    gt_array_from_long(df, fac, val, allow_missing)
   } else {
-    v <- suppressWarnings(as.numeric(unlist(strsplit(trimws(lines), "[;,\t ]+"))))
-    if (anyNA(v)) stop("The data contain non-numeric values.")
+    v <- suppressWarnings(as.numeric(unlist(strsplit(trimws(lines), "[;,\t ]+"))))  # "NA" and "." become NA
+    if (anyNA(v) && !allow_missing) stop("The data contain non-numeric or missing values.")
     gt_array_from_vector(v, fac)
   }
 }
@@ -143,7 +143,7 @@ auto_options <- function(fac) {
 
 
 # Wide tables -> long lines.  Rows = facet 1, columns = facet 2, one file per level of facet 3 (if any).
-read_wide_file <- function(path, name) {
+read_wide_file <- function(path, name, allow_missing = FALSE) {
   if (grepl("\\.xlsx?$", name, ignore.case = TRUE)) {
     if (!requireNamespace("readxl", quietly = TRUE)) stop(sprintf("%s is an Excel file. Save it as CSV (File > Save As > CSV) or install the readxl package.", name))
     m <- as.data.frame(readxl::read_excel(path, col_names = FALSE))
@@ -153,19 +153,20 @@ read_wide_file <- function(path, name) {
     m <- utils::read.table(text = lines, sep = sep, header = FALSE, stringsAsFactors = FALSE, strip.white = TRUE, fill = FALSE)
   }
   # drop a text header row / first text column if present
-  if (anyNA(suppressWarnings(as.numeric(unlist(m[1, ]))))) m <- m[-1, , drop = FALSE]
+  r1 <- trimws(as.character(unlist(m[1, ]))); r1 <- r1[!is.na(r1) & !r1 %in% c("", "NA", ".")]
+  if (anyNA(suppressWarnings(as.numeric(r1)))) m <- m[-1, , drop = FALSE]
   m <- as.data.frame(lapply(m, function(x) suppressWarnings(as.numeric(x))))
-  if (anyNA(m)) stop(sprintf("%s has empty or non-numeric cells (first problem: row %d).", name, which(rowSums(is.na(m)) > 0)[1]))
+  if (anyNA(m) && !allow_missing) stop(sprintf("%s has empty or non-numeric cells (first problem: row %d).", name, which(rowSums(is.na(m)) > 0)[1]))
   as.matrix(m)
 }
 
-wide_to_long <- function(files, fac) {
+wide_to_long <- function(files, fac, allow_missing = FALSE) {
   if (fac$m < 2 || fac$m > 3 || any(vapply(fac$nest, length, 0) > 0))
     stop("Wide tables work for crossed designs with 2 or 3 facets. Use the long CSV template for other designs.")
   files <- files[order(files$name), , drop = FALSE]
   k <- if (fac$m == 3) fac$n[3] else 1L
   # read every file, then stack them: k files of n1 rows, or one file of k*n1 rows (blocks stacked), both work
-  ms <- lapply(seq_len(nrow(files)), function(r) read_wide_file(files$datapath[r], files$name[r]))
+  ms <- lapply(seq_len(nrow(files)), function(r) read_wide_file(files$datapath[r], files$name[r], allow_missing))
   for (r in seq_along(ms)) if (ncol(ms[[r]]) != fac$n[2])
     stop(sprintf("%s has %d columns, but the design expects %d %s (columns).", files$name[r], ncol(ms[[r]]), fac$n[2], fac$name[2]))
   m <- do.call(rbind, ms)

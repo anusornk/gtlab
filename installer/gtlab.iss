@@ -1,6 +1,6 @@
 ; Inno Setup script for GTLab (built by GitHub Actions, see .github/workflows/build-windows.yml)
 #ifndef AppVersion
-  #define AppVersion "0.1.2"
+  #define AppVersion "0.2.0"
 #endif
 
 [Setup]
@@ -8,7 +8,7 @@ AppId={{6F3C1B52-8D1A-4C77-9B54-2E0A7C5D1A01}
 AppName=GTLab
 AppVersion={#AppVersion}
 AppPublisher=Asst. Prof. Anusorn Koedsri
-AppComments=Generalizability Theory Workbench for educational measurement - CC BY-NC 4.0; please cite
+AppComments=Generalizability Theory toolkit and Shiny application in R - GNU GPL v3 or later; please cite
 DefaultDirName={localappdata}\Programs\GTLab
 DefaultGroupName=GTLab
 DisableProgramGroupPage=yes
