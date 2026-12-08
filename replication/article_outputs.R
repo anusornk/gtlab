@@ -1,0 +1,46 @@
+# Writes the printed output of every code chunk in the article to replication/output/outputs.txt
+for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R", "R/interpret.R", "R/about.R")) source(f, encoding = "UTF-8")
+con <- file("replication/output/outputs.txt", "w", encoding = "UTF-8"); dir.create("replication/output", showWarnings = FALSE)
+chunk <- function(id, expr) { o <- capture.output(eval.parent(substitute(expr))); writeLines(c(paste("##", id), o), con) }
+fac <- gt_facets(name = c("Persons", "Tasks", "Raters"), id = c("P", "T", "R:T"), n = c(10, 3, 4), N = c(Inf, 3, Inf))
+y <- gt_array_from_vector(as.numeric(readLines("examples/01_Brennan4_Px(R-in-T)_T-fixed/data.txt")), fac)
+an <- gt_analyze(fac, arr = y); md <- gt_parse_measurement("P/TR", fac); gs <- gt_gstudy(an, md)
+chunk("L1", cat(gt_report_design(fac, md), "\n"))
+chunk("L2", cat(gt_report_anova(an), "\n"))
+chunk("L3", cat(gt_report_gstudy(gs), "\n"))
+chunk("L4", cat(gt_report_phi(gt_phi_lambda(gs, 4)), "\n"))
+chunk("L5", for (r in c(2, 4, 6)) { g <- gt_dstudy(an, md, n = c(R = r)); cat(sprintf("R = %d: Coef_G relative = %.3f, absolute = %.3f\n", r, g$coef_rel, g$coef_abs)) })
+est <- function(a) { x <- gt_gstudy(gt_analyze(fac, arr = a), md); c(x$coef_rel, x$coef_abs) }
+ci <- gt_ci(est, y, fac, md, B = 500, seed = 1)
+chunk("L6", print(round(ci$q, 3)))
+chunk("L6b", cat(strwrap(apa_results(fac, md, an, gs, ci, gt_phi_lambda(gs, 4)), 78), sep = "\n"))
+gen <- function(np, ni = 15, s2p = 1, s2i = .4, delta = 0, s2pr = .5, s2pi = .3, s2ir = .1, s2e = 1) {
+  p <- rnorm(np, 0, sqrt(s2p)); i <- rnorm(ni, 0, sqrt(s2i)); r <- c(-delta / 2, delta / 2)
+  pi_ <- matrix(rnorm(np * ni, 0, sqrt(s2pi)), np); pr <- matrix(rnorm(np * 2, 0, sqrt(s2pr)), np); ir <- matrix(rnorm(ni * 2, 0, sqrt(s2ir)), ni)
+  a <- array(0, c(np, ni, 2))
+  for (k in 1:2) a[, , k] <- outer(p, rep(1, ni)) + outer(rep(1, np), i) + r[k] + pi_ + outer(pr[, k], rep(1, ni)) + outer(rep(1, np), ir[, k]) + matrix(rnorm(np * ni, 0, sqrt(s2e)), np)
+  a }
+set.seed(2026); a <- gen(50)
+chunk("L7", for (N in c(Inf, 2)) { f2 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), n = c(50, 15, 2), N = c(Inf, Inf, N))
+  m2 <- gt_parse_measurement("P/IR", f2); g <- gt_gstudy(gt_analyze(f2, arr = a), m2)
+  cat(sprintf("Raters %s: Coef_G relative = %.3f, absolute = %.3f\n", if (is.infinite(N)) "random" else "fixed ", g$coef_rel, g$coef_abs)) })
+f2 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), n = c(50, 15, 2), N = c(Inf, Inf, Inf)); m2 <- gt_parse_measurement("P/IR", f2)
+chunk("L8", cat(agreement_text(agreement(a, f2, m2)), "\n"))
+## Section 4.3
+fr <- gt_facets(c("Persons", "Items", "Occasions"), c("P", "I", "O"), c(20, 6, 2), rep(Inf, 3)); mr <- gt_parse_measurement("P/IO", fr)
+y9 <- gt_array_from_vector(as.numeric(readLines("examples/09_Primer-style_PxIxO_random/data.txt")), fr)
+ym <- y9; set.seed(2026); ym[sample(length(ym), 24)] <- NA
+a_full <- gt_analyze(fr, arr = y9); a_reml <- gt_analyze(fr, arr = ym); a_h1 <- gt_analyze(fr, arr = ym, missing = "henderson")
+chunk("M1", print(data.frame(Source = names(a_full$srcs), ANOVA_complete = round(a_full$rand, 3), REML = round(a_reml$rand, 3), SE_REML = round(a_reml$se, 3), Henderson = round(a_h1$rand, 3)), row.names = FALSE))
+gr <- gt_gstudy(a_reml, mr); gf <- gt_gstudy(a_full, mr)
+chunk("M2", { print(round(c(rel_complete = gf$coef_rel, abs_complete = gf$coef_abs, rel_REML = gr$coef_rel, abs_REML = gr$coef_abs), 3)); print(round(a_reml$fac$n, 2)) })
+bf <- gt_boot_fun(fr, mr, a_reml); cf <- gt_default_ci_facets(fr, mr)
+cir <- gt_ci(bf$fun, ym, fr, mr, B = 500, seed = 1, facets = cf)
+chunk("M3", cat(paste(cf, collapse = ""), bf$estimator, "\n")); chunk("M4", print(round(cir$q, 3)))
+chunk("M5", cat(strwrap(apa_results(fr, mr, a_reml, gr, cir), 78), sep = "\n"))
+chunk("M6", cat(head(apa_facts(fr, mr, a_reml, gr, cir, warn = c(gt_warnings(a_reml, fr, mr, cir), bf$note)) |> strsplit("\n") |> unlist(), 6), sep = "\n"))
+chunk("M7", cat(head(gt_script("Example", fr, mr, a_reml, ci_facets = cf), 14), sep = "\n"))
+## Section 5.5 timing
+set.seed(2026); a <- gen(50); f3 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), c(50, 15, 2), rep(Inf, 3)); m3 <- gt_parse_measurement("P/IR", f3)
+chunk("L9", cat(sprintf("%.1f ms\n", 1000 * system.time(for (k in 1:100) gt_gstudy(gt_analyze(f3, arr = a), m3))[["elapsed"]] / 100)))
+close(con); cat(readLines("replication/output/outputs.txt"), sep = "\n")

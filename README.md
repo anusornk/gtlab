@@ -81,7 +81,7 @@ Coef_G ใน P x I แบบ random เท่ากับ Cronbach's alpha, แ
 - **ชุดตรวจสอบ** `validation/`: `run_validation.R` สร้างตัวเลขจากตัวอย่างทั้ง 12 ชุดพร้อมแม่แบบให้กรอกค่าจาก EduG/urGENOVA แล้ว `compare.R` เทียบให้ ดู `validation/VALIDATION.md`
 - `Rscript tests/test_unbalanced.R` — 17 รายการ: Henderson เท่ากับ ANOVA เมื่อข้อมูลครบ (4 ดีไซน์) และกู้ค่าจริงเมื่อสูญหาย 25%
 
-## เพิ่มหลัง v0.2.0 (กำลังพัฒนา)
+## เพิ่มใน v0.3.0
 - **REML สำหรับข้อมูลขาดหาย** เป็นค่าเริ่มต้นใหม่ (average-information REML เขียนด้วย R พื้นฐาน) เลือก Henderson's Method 1 ได้ในขั้น Add data ถ้าจำนวน random effects เกิน 2,000 โปรแกรมจะใช้ Henderson และแจ้งในผล ทดสอบกับข้อมูลสุ่ม 150 ชุด (ไขว้ ซ้อน 2–3 เฟเซต ขาดหาย 5–70%) ได้ค่าสูงสุดของ likelihood ทุกชุด
 - **ย่อหน้าผลแบบ APA 7** สร้างจากตัวเลขโดยตรงทุกครั้ง และปุ่ม "Reword with AI" (เลือก Groq ฟรี, Grok หรือเซิร์ฟเวอร์ GTLab บน Cloudflare) ส่งไปเฉพาะตัวเลขสรุป ไม่ส่งคะแนน ตัวเลขทุกตัวในข้อความที่ได้กลับมาจะถูกตรวจเทียบกับผล
 - ตั้งค่า key ล่วงหน้าได้ด้วยตัวแปรแวดล้อม `GROQ_API_KEY`, `XAI_API_KEY` หรือ `GTLAB_AI_KEY` (+ `GTLAB_AI_URL`)

@@ -214,7 +214,7 @@ gt_warnings <- function(an, fac, md, ci = NULL) {
 }
 
 # Self-contained R script that reproduces the analysis (run from the GTLab folder).
-gt_script <- function(title, fac, md, an, lambda = NULL, opt_text = "", gfacets = character(0), means_sets = list(), ci_facets = NULL, version = "0.2.0") {
+gt_script <- function(title, fac, md, an, lambda = NULL, opt_text = "", gfacets = character(0), means_sets = list(), ci_facets = NULL, version = if (exists("APP_VERSION")) APP_VERSION else "0.3.0") {
   q <- function(x) paste0("c(", paste(sprintf('"%s"', gsub('"', "'", x)), collapse = ", "), ")")
   id <- fac$letter; for (i in seq_len(fac$m)) if (length(fac$nest[[i]])) id[i] <- paste0(fac$letter[i], ":", paste(fac$nest[[i]], collapse = ""))
   nn <- function(x) paste0("c(", paste(ifelse(is.infinite(x), "Inf", format(x, trim = TRUE)), collapse = ", "), ")")

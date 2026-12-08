@@ -15,7 +15,7 @@
   a <- strsplit(sub(":.*", "", src), "")[[1]]; b <- if (grepl(":", src)) strsplit(sub(".*:", "", src), "")[[1]] else character(0)
   nm <- function(l) fac$name[match(l, fac$letter)]
   out <- paste(nm(a), collapse = " × ")
-  if (length(b)) out <- paste0(out, " (within ", paste(nm(b), collapse = " × "), ")")
+  if (length(b)) out <- paste0(out, " within ", paste(nm(b), collapse = " × "))
   out
 }
 .status <- function(fac, i) if (is.infinite(fac$N[i])) "random" else if (fac$N[i] == fac$n[i]) "fixed" else sprintf("finite, %g of %g levels", fac$n[i], fac$N[i])

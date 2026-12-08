@@ -2,9 +2,9 @@
 APP_NAME    <- "GTLab"
 APP_FULL    <- "GTLab: A Generalizability Theory Toolkit and Shiny Application in R"
 APP_TITLE_APA <- "GTLab: A generalizability theory toolkit and Shiny application in R"
-APP_AUTHOR  <- "Asst. Prof. Anusorn Koedsri"
-APP_AFFIL   <- "Office of Registration and Evaluation, Sukhothai Thammathirat Open University (STOU), Nonthaburi, Thailand"
-APP_VERSION <- "0.2.0"
+APP_AUTHOR  <- "Asst. Prof. Anusorn Koedsri (ORCID: https://orcid.org/0000-0002-1772-5433)"
+APP_AFFIL   <- "Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University (STOU), Nonthaburi, Thailand"
+APP_VERSION <- "0.3.0"
 APP_DESC    <- "Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan)."
 APP_LICENSE <- c(
   "Copyright \u00a9 2026 Anusorn Koedsri.",

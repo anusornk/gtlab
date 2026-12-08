@@ -95,7 +95,7 @@ ui <- fluidPage(
         textAreaInput("opt", "What-if: one line per scenario, for example R=5 or T=6, R=2 (leave empty for automatic suggestions)", "", rows = 3, width = "100%"),
         textInput("gfac", "G-Facets: label(s) of instrumentation facet(s) to check level by level, for example T", ""),
         checkboxInput("do_ci", "Add 95% bootstrap interval for Coef_G and agreement statistics between raters (a few seconds)", TRUE),
-        textInput("ci_facets", "Bootstrap: facet label(s) to resample, for example PI to resample persons and items (empty = automatic: all facets when all are crossed and random, otherwise the differentiation facet only)", ""),
+        textInput("ci_facets", "Bootstrap: facet label(s) to resample, for example PI to resample persons and items (empty = automatic: every crossed random facet with at least 5 levels, otherwise the differentiation facet only)", ""),
         textInput("means", "Means: facet sets separated by commas, for example P, T, PT", "")),
       actionButton("run", "Run analysis →", class = "btn-primary")),
     tabPanel("4 Results", br(),
