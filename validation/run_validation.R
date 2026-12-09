@@ -11,8 +11,8 @@ read_setup <- function(dir) { kv <- strsplit(readLines(file.path(dir, "setup.txt
 dirs <- list.dirs("examples", recursive = FALSE); dirs <- dirs[file.exists(file.path(dirs, "setup.txt"))]
 rows <- list()
 for (d in dirs) {
-  s <- read_setup(d); fac <- parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
-  arr <- read_scores(readLines(file.path(d, "data.txt"), warn = FALSE), fac)
+  s <- read_setup(d); fac <- .gt_parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
+  arr <- gt_read_scores(readLines(file.path(d, "data.txt"), warn = FALSE), fac)
   an <- gt_analyze(fac, arr = arr); gs <- gt_gstudy(an, md)
   nm <- names(an$srcs)
   rows[[length(rows) + 1]] <- data.frame(example = basename(d), design = gsub("|", " ; ", s$design, fixed = TRUE), measurement = s$meas,

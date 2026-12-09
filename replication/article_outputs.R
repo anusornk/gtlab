@@ -13,7 +13,7 @@ chunk("L5", for (r in c(2, 4, 6)) { g <- gt_dstudy(an, md, n = c(R = r)); cat(sp
 est <- function(a) { x <- gt_gstudy(gt_analyze(fac, arr = a), md); c(x$coef_rel, x$coef_abs) }
 ci <- gt_ci(est, y, fac, md, B = 500, seed = 1)
 chunk("L6", print(round(ci$q, 3)))
-chunk("L6b", cat(strwrap(apa_results(fac, md, an, gs, ci, gt_phi_lambda(gs, 4)), 78), sep = "\n"))
+chunk("L6b", cat(strwrap(gt_apa_results(fac, md, an, gs, ci, gt_phi_lambda(gs, 4)), 78), sep = "\n"))
 gen <- function(np, ni = 15, s2p = 1, s2i = .4, delta = 0, s2pr = .5, s2pi = .3, s2ir = .1, s2e = 1) {
   p <- rnorm(np, 0, sqrt(s2p)); i <- rnorm(ni, 0, sqrt(s2i)); r <- c(-delta / 2, delta / 2)
   pi_ <- matrix(rnorm(np * ni, 0, sqrt(s2pi)), np); pr <- matrix(rnorm(np * 2, 0, sqrt(s2pr)), np); ir <- matrix(rnorm(ni * 2, 0, sqrt(s2ir)), ni)
@@ -25,7 +25,7 @@ chunk("L7", for (N in c(Inf, 2)) { f2 <- gt_facets(c("Persons", "Items", "Raters
   m2 <- gt_parse_measurement("P/IR", f2); g <- gt_gstudy(gt_analyze(f2, arr = a), m2)
   cat(sprintf("Raters %s: Coef_G relative = %.3f, absolute = %.3f\n", if (is.infinite(N)) "random" else "fixed ", g$coef_rel, g$coef_abs)) })
 f2 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), n = c(50, 15, 2), N = c(Inf, Inf, Inf)); m2 <- gt_parse_measurement("P/IR", f2)
-chunk("L8", cat(agreement_text(agreement(a, f2, m2)), "\n"))
+chunk("L8", cat(gt_report_agreement(gt_agreement(a, f2, m2)), "\n"))
 ## Section 4.3
 fr <- gt_facets(c("Persons", "Items", "Occasions"), c("P", "I", "O"), c(20, 6, 2), rep(Inf, 3)); mr <- gt_parse_measurement("P/IO", fr)
 y9 <- gt_array_from_vector(as.numeric(readLines("examples/09_Primer-style_PxIxO_random/data.txt")), fr)
@@ -37,8 +37,8 @@ chunk("M2", { print(round(c(rel_complete = gf$coef_rel, abs_complete = gf$coef_a
 bf <- gt_boot_fun(fr, mr, a_reml); cf <- gt_default_ci_facets(fr, mr)
 cir <- gt_ci(bf$fun, ym, fr, mr, B = 500, seed = 1, facets = cf)
 chunk("M3", cat(paste(cf, collapse = ""), bf$estimator, "\n")); chunk("M4", print(round(cir$q, 3)))
-chunk("M5", cat(strwrap(apa_results(fr, mr, a_reml, gr, cir), 78), sep = "\n"))
-chunk("M6", cat(head(apa_facts(fr, mr, a_reml, gr, cir, warn = c(gt_warnings(a_reml, fr, mr, cir), bf$note)) |> strsplit("\n") |> unlist(), 6), sep = "\n"))
+chunk("M5", cat(strwrap(gt_apa_results(fr, mr, a_reml, gr, cir), 78), sep = "\n"))
+chunk("M6", cat(head(gt_apa_facts(fr, mr, a_reml, gr, cir, warn = c(gt_warnings(a_reml, fr, mr, cir), bf$note)) |> strsplit("\n") |> unlist(), 6), sep = "\n"))
 chunk("M7", cat(head(gt_script("Example", fr, mr, a_reml, ci_facets = cf), 14), sep = "\n"))
 ## Section 5.5 timing
 set.seed(2026); a <- gen(50); f3 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), c(50, 15, 2), rep(Inf, 3)); m3 <- gt_parse_measurement("P/IR", f3)

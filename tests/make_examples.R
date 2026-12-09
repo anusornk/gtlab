@@ -10,8 +10,8 @@ mk <- function(dir, title, design, meas, arr, lambda = NA, opt = "", gfac = "", 
   writeLines(c(paste0("title=", title), paste0("design=", gsub("\n", "|", design)), paste0("meas=", meas),
                paste0("lambda=", ifelse(is.na(lambda), "", lambda)), paste0("opt=", gsub("\n", "|", opt)),
                paste0("gfac=", gfac), paste0("means=", means), paste0("note=", note)), file.path(p, "setup.txt"))
-  fac <- parse_design_text(design); an <- gt_analyze(fac, arr = arr)
-  writeLines(build_report(title, fac, gt_parse_measurement(meas, fac), an, TRUE, TRUE,
+  fac <- .gt_parse_design_text(design); an <- gt_analyze(fac, arr = arr)
+  writeLines(gt_report(title, fac, gt_parse_measurement(meas, fac), an, TRUE, TRUE,
              if (is.na(lambda)) NULL else lambda, opt, strsplit(gfac, "")[[1]],
              lapply(strsplit(means, ",")[[1]][nzchar(strsplit(means, ",")[[1]])], function(x) strsplit(trimws(x), "")[[1]])),
              file.path(p, "report.txt"))

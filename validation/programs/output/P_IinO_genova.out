@@ -1,0 +1,275 @@
+
+                          GGGGGGGGGG   EEEEEEEEEEEE  NN        NN    OOOOOOOO    VV        VV   AAAAAAAAAA 
+                         GGGGGGGGGGGG  EEEEEEEEEEEE  NNN       NN   OOOOOOOOOO   VV        VV  AAAAAAAAAAAA
+                         GG         G  EE            NNNN      NN  OO        OO  VV        VV  AA        AA
+                         GG            EE            NN NN     NN  OO        OO   VV      VV   AA        AA
+                         GG            EE            NN  NN    NN  OO        OO   VV      VV   AA        AA
+                         GG            EE            NN   NN   NN  OO        OO   VV      VV   AA        AA
+                         GG            EE            NN    NN  NN  OO        OO    VV    VV    AA        AA
+                         GG            EEEEEEEE      NN     NN NN  OO        OO    VV    VV    AA        AA
+                         GG      GGGG  EEEEEEEE      NN      NNNN  OO        OO    VV    VV    AAAAAAAAAAAA
+                         GG      GGGG  EE            NN       NNN  OO        OO     VV  VV     AAAAAAAAAAAA
+                         GG        GG  EE            NN        NN  OO        OO     VV  VV     AA        AA
+                         GG        GG  EE            NN        NN  OO        OO     VV  VV     AA        AA
+                         GG        GG  EE            NN        NN  OO        OO      V  V      AA        AA
+                         GG        GG  EE            NN        NN  OO        OO      VVVV      AA        AA
+                         GGGGGGGGGGGG  EEEEEEEEEEEE  NN        NN   OOOOOOOOOO       VVVV      AA        AA
+                          GGGGGGGGGG   EEEEEEEEEEEE  NN        NN    OOOOOOOO         VV       AA        AA
+
+
+                                           A GENERAL PURPOSE ANALYSIS OF VARIANCE SYSTEM
+                                             ---                      -  --
+
+                                      GENOVA IS A FORTRAN 77 PROGRAM FOR ANALYSIS OF VARIANCE
+                                        AND GENERALIZABILITY ANALYSES WITH BALANCED DESIGNS
+
+
+                                                             AUTHORS
+
+                                                         Joe E. Crick, Ed.D.
+                                               Chief Technology & Information Officer
+                                         Vice President Applications and Database Services
+                                                National Board of Medical Examiners
+                                                      Philadelphia, PA  19104
+
+                                                      Robert L. Brennan, Ed.D.
+                                                   Director, Iowa Testing Program
+                                                         University of Iowa
+                                                       Iowa City, Iowa 52242
+
+
+                                                           VERSION 3.1
+                                                          January, 2001
+                               GENOVA has been checked for accuracy of output, however the authors
+                                can make no assurances that the program is totally without error.
+
+              GENOVA was developed in part under contract No. N00123-78-C-1206 with the Navy Personnel Research and 
+              Development Center (NPRDC); Robert L. Brennan Principal Investigator.  GENOVA does not necessarily
+              reflect NPRDC positions or policy, and no official endorsement should be inferred
+   GENOVA  VERSION 3.1                                                                                                PAGE       1
+                                                     CONTROL CARD INPUT LISTING
+
+
+   COLUMN   11111111112222222222333333333344444444445555555555666666666677777777778
+   12345678901234567890123456789012345678901234567890123456789012345678901234567890
+   GSTUDY      P_IinO                                                              
+   OPTIONS     RECORDS 1                                                           
+   EFFECT      * P 20 0                                                            
+   EFFECT      + O 2 0                                                             
+   EFFECT      + I:O 5 0                                                           
+   FORMAT      (8F12.5)                                                            
+   PROCESS                                                                         
+   GENOVA  VERSION 3.1                                                                                                PAGE       2
+          G STUDY                                              P_IinO                               
+
+                                             EXPANDED MAIN AND INTERACTION EFFECT TABLE             
+
+         (** = INFINITE)    P         O         I                  TOTAL   DEGREES                                                
+         SAMPLE SIZE       20         2         5        PRIMARY  NUMBER     OF                                                   
+         UNIVERSE SIZE   ****      ****      ****        INDICES  INDICES  FREEDOM                                                
+        **********************************************
+        *              *         *         *         *
+        *  P           *    1    *    0    *    0    *      1        1         19                                                 
+        *  O           *    0    *    1    *    0    *      1        1          1                                                 
+        *  I:O         *    0    *    2    *    1    *      1        2          8                                                 
+        *              *         *         *         *
+        **********************************************
+        *              *         *         *         *
+        *  PO          *    1    *    1    *    0    *      2        2         19                                                 
+        *  PI:O        *    1    *    2    *    1    *      2        3        152                                                 
+        *              *         *         *         *
+        **********************************************
+   GENOVA  VERSION 3.1                                                                                                PAGE       3
+          G STUDY                                              P_IinO                               
+
+                                               INPUT RECORD LISTING WITH RECORD MEANS               
+
+
+ RECORD #      1     2.00000     4.00000     3.00000     3.00000     2.00000     4.00000     3.00000     3.00000
+                     3.00000     4.00000     3.10000
+
+ RECORD #     20     5.00000     5.00000     4.00000     3.00000     4.00000     6.00000     5.00000     6.00000
+                     6.00000     4.00000     4.80000
+   GENOVA  VERSION 3.1                                                                                                PAGE       4
+          G STUDY                                              P_IinO                               
+
+                                                          CELL MEAN SCORES                          
+
+
+ **********************************************************************************************************************************
+
+                                             *** GRAND MEAN =            4.3600000 ***
+
+
+ **********************************************************************************************************************************
+
+   MEAN SCORES FOR EFFECT:  O              SUBSCRIPT NOTATION:  (O)                
+
+
+         (1) =           4.130000        (2) =           4.590000                                                                 
+
+ **********************************************************************************************************************************
+
+   MEAN SCORES FOR EFFECT:  I:O            SUBSCRIPT NOTATION:  (O,I)              
+
+
+        (1,1) =          3.950000       (1,2) =          5.000000       (1,3) =          4.300000       (1,4) =          3.900000 
+        (1,5) =          3.500000                                                                                                 
+        (2,1) =          4.900000       (2,2) =          4.450000       (2,3) =          4.800000       (2,4) =          3.800000 
+        (2,5) =          5.000000                                                                                                 
+   GENOVA  VERSION 3.1                                                                                                PAGE       5
+          G STUDY                                              P_IinO                               
+
+                                                            ANOVA TABLE                             
+
+         (** = INFINITE)    P         O         I                                                                                 
+         SAMPLE SIZE       20         2         5                                                                                 
+         UNIVERSE SIZE   ****      ****      ****                                                                                 
+        ------------------------------------------------------------------------------------------------------------------
+                      DEGREES      SUMS OF        SUMS OF                             (QF = QUASI F RATIO)
+                         OF      SQUARES FOR    SQUARES FOR       MEAN            F            F-TEST DEGREES OF FREEDOM
+         EFFECT       FREEDOM    MEAN SCORES   SCORE EFFECTS     SQUARES      STATISTIC        NUMERATOR      DENOMINATOR
+        ------------------------------------------------------------------------------------------------------------------
+         P                 19     4037.80000      235.88000      12.41474       7.10054              19              19           
+         O                  1     3812.50000       10.58000      10.58000       1.61566 QF            1 QF           11 QF        
+         I:O                8     3856.90000       44.40000       5.55000       7.40000               8             152           
+        ------------------------------------------------------------------------------------------------------------------
+         PO                19     4081.60000       33.22000       1.74842       2.33123              19             152           
+         PI:O             152     4240.00000      114.00000       0.75000                                                         
+        ------------------------------------------------------------------------------------------------------------------
+         MEAN                     3801.92000
+        ------------------------------------------------------------------------------------------------------------------
+         TOTAL            199                     438.08000
+        ------------------------------------------------------------------------------------------------------------------
+           NOTE: FOR GENERALIZABILITY ANALYSES, F-STATISTICS SHOULD BE IGNORED
+   GENOVA  VERSION 3.1                                                                                                PAGE       6
+          G STUDY                                              P_IinO                               
+
+                                                          G STUDY RESULTS                           
+
+         (** = INFINITE)    P         O         I                                                                                 
+         SAMPLE SIZE       20         2         5                                                                                 
+         UNIVERSE SIZE   ****      ****      ****                                     QFM = QUADRATIC FORM                        
+        -----------------------------------------------------------------------------
+                                   M O D E L   V A R I A N C E   C O M P O N E N T S
+                      DEGREES      - - - - -   - - - - - - - -   - - - - - - - - - -
+                         OF          USING            USING EMS          STANDARD
+         EFFECT       FREEDOM      ALGORITHM          EQUATIONS           ERROR
+        -----------------------------------------------------------------------------
+         P                 19        1.0666316          1.0666316          0.3869080                                              
+         O                  1        0.0403158          0.0403158          0.0900462                                              
+         I:O                8        0.2400000          0.2400000          0.1241753                                              
+        -----------------------------------------------------------------------------
+         PO                19        0.1996842          0.1996842          0.1092604                                              
+         PI:O             152        0.7500000          0.7500000          0.0854704                                              
+        -----------------------------------------------------------------------------
+           NOTE: THE "ALGORITHM" AND "EMS" ESTIMATED VARIANCE COMPONENTS WILL BE
+                 IDENTICAL IF THERE ARE NO NEGATIVE ESTIMATES
+   GENOVA  VERSION 3.1                                                                                                PAGE       7
+          G STUDY                                              P_IinO                               
+
+                                                   EXPECTED MEAN SQUARE EQUATIONS                   
+
+         (** = INFINITE)    P         O         I                                                                                 
+         SAMPLE SIZE       20         2         5                                                                                 
+         UNIVERSE SIZE   ****      ****      ****                                                                                 
+
+
+
+ EMS(P)           =  1.00*VC(PI:O)  +  5.00*VC(PO)  +  10.00*VC(P)                                                                 
+
+ EMS(O)           =  1.00*VC(PI:O)  +  5.00*VC(PO)  +  20.00*VC(I:O)  +  100.00*VC(O)                                              
+
+ EMS(I:O)         =  1.00*VC(PI:O)  +  20.00*VC(I:O)                                                                               
+
+ EMS(PO)          =  1.00*VC(PI:O)  +  5.00*VC(PO)                                                                                 
+
+ EMS(PI:O)        =  1.00*VC(PI:O)                                                                                                 
+   GENOVA  VERSION 3.1                                                                                                PAGE       8
+          G STUDY                                              P_IinO                               
+
+                                 VARIANCE - COVARIANCE MATRIX FOR ESTIMATED VARIANCE COMPONENTS (V) 
+
+
+                  P             O             I:O           PO            PI:O                                                    
+
+ P                0.1496978
+ O                0.0002911     0.0081083
+ I:O              0.0000000    -0.0030839     0.0154195
+ PO              -0.0058228    -0.0005969     0.0000731     0.0119378
+ PI:O             0.0000000     0.0000731    -0.0003653    -0.0014610     0.0073052
+   GENOVA  VERSION 3.1                                                                                                PAGE       9
+                                                     CONTROL CARD INPUT LISTING
+
+
+   COLUMN   11111111112222222222333333333344444444445555555555666666666677777777778
+   12345678901234567890123456789012345678901234567890123456789012345678901234567890
+   DSTUDY      P_IinO observed sizes                                               
+   DEFFECT     $ P                                                                 
+   DEFFECT       O 2                                                               
+   DEFFECT       I:O 5                                                             
+   ENDDSTUDY                                                                       
+   GENOVA  VERSION 3.1                                                                                                PAGE      10
+          D STUDY                                      P_IinO observed sizes                        
+
+                                                   D STUDY DESIGN NUMBER 001-001                    
+
+       OBJECT OF MEASUREMENT :      P                       FACETS :      O          I:O     
+     G STUDY POPULATION SIZE : INFINITE     G STUDY UNIVERSE SIZES : INFINITE    INFINITE                                        
+     D STUDY POPULATION SIZE : INFINITE     D STUDY UNIVERSE SIZES : INFINITE    INFINITE                                        
+         D STUDY SAMPLE SIZE :    20          D STUDY SAMPLE SIZES :     2           5                                           
+ ----------------------------------------------------------------------------------------------------------------------------------
+                          VARIANCE COMPONENTS IN TERMS OF                            VARIANCE COMPONENTS IN TERMS OF
+                G STUDY UNIVERSE (OF ADMISSIBLE OBSERVATIONS) SIZES             D STUDY UNIVERSE (OF GENERALIZATION) SIZES
+             ---------------------------------------------------------- -----------------------------------------------------------
+                                                VARIANCE COMPONENTS                                        VARIANCE COMPONENTS
+               VARIANCE     FINITE   D STUDY      FOR MEAN SCORES         VARIANCE     FINITE   D STUDY      FOR MEAN SCORES
+              COMPONENTS   UNIVERSE SAMPLING --------------------------  COMPONENTS   UNIVERSE SAMPLING ---------------------------
+              FOR SINGLE     COR-     FRE-                   STANDARD    FOR SINGLE     COR-     FRE-                   STANDARD
+ EFFECT      OBSERVATIONS  RECTIONS QUENCIES   ESTIMATES      ERRORS    OBSERVATIONS  RECTIONS QUENCIES   ESTIMATES      ERRORS
+ ----------------------------------------------------------------------------------------------------------------------------------
+ P              1.06663     1.0000        1     1.06663       0.38691      1.06663     1.0000        1     1.06663       0.38691   
+ O              0.04032     1.0000        2     0.02016       0.04502      0.04032     1.0000        2     0.02016       0.04502   
+ I:O            0.24000     1.0000       10     0.02400       0.01242      0.24000     1.0000       10     0.02400       0.01242   
+ PO             0.19968     1.0000        2     0.09984       0.05463      0.19968     1.0000        2     0.09984       0.05463   
+ PI:O           0.75000     1.0000       10     0.07500       0.00855      0.75000     1.0000       10     0.07500       0.00855   
+ ----------------------------------------------------------------------------------------------------------------------------------
+            QFM = QUADRATIC FORM
+
+ ----------------------------------------------------------------------------------------------------------------------------------
+
+
+                                                    STANDARD
+                                          STANDARD  ERROR OF
+                                VARIANCE DEVIATION  VARIANCE
+
+              UNIVERSE SCORE     1.06663   1.03278   0.38691
+     EXPECTED OBSERVED SCORE     1.24147   1.11421   0.38313
+            LOWER CASE DELTA     0.17484   0.41814   0.05396          GENERALIZABILITY COEFFICIENT =  0.85917  ( 6.10054)
+            UPPER CASE DELTA     0.21900   0.46797   0.06703                                   PHI =  0.82966  ( 4.87046)
+                        MEAN     0.10623   0.32593
+ ----------------------------------------------------------------------------------------------------------------------------------
+        NOTE:  SIGNAL/NOISE RATIOS ARE IN PARENTHESES
+   GENOVA  VERSION 3.1                                                                                                PAGE      11
+          D STUDY                                      P_IinO observed sizes                        
+
+                                                   D STUDY DESIGN NUMBER 001-001                    
+
+
+         VARIANCE - COVARIANCE MATRIX FOR ESTIMATED VARIANCE COMPONENTS (FOR MEAN SCORES) IN UNIVERSE OF GENERALIZATION (W)
+
+
+                  P             O             I:O           PO            PI:O                                                    
+
+ P                0.1496978
+ O                0.0001456     0.0020271
+ I:O              0.0000000    -0.0001542     0.0001542
+ PO              -0.0029114    -0.0001492     0.0000037     0.0029845
+ PI:O             0.0000000     0.0000037    -0.0000037    -0.0000731     0.0000731
+   GENOVA  VERSION 3.1                                                                                                PAGE      12
+                                                     CONTROL CARD INPUT LISTING
+
+
+   COLUMN   11111111112222222222333333333344444444445555555555666666666677777777778
+   12345678901234567890123456789012345678901234567890123456789012345678901234567890
+   FINISH                                                                          

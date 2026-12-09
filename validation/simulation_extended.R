@@ -24,7 +24,7 @@ if (mode == "A") {
     cov_rel_persons = mean(hit[, 1]), cov_rel_both = mean(hit[, 3]), cov_rel_basic = mean(hit[, 5]),
     cov_abs_persons = mean(hit[, 2]), cov_abs_both = mean(hit[, 4]), cov_abs_basic = mean(hit[, 6]),
     w_rel_persons = mean(wid[, 1]), w_rel_both = mean(wid[, 3]), w_abs_persons = mean(wid[, 2]), w_abs_both = mean(wid[, 4]))
-  print(t(out)); write.csv(out, sprintf("validation/simA_%g_%g_%g_%d_%d.csv", sp, si, se, np, ni), row.names = FALSE)
+  print(t(out)); write.csv(out, sprintf("validation/simA_%g_%g_%g_%d_%d%s.csv", sp, si, se, np, ni, if (B != 150) sprintf("_B%d", B) else ""), row.names = FALSE)
 } else {
   R <- as.integer(a[2]); pm <- as.numeric(a[3]); np <- 50; ni <- 10; sp <- 1; si <- .5; se <- 1.2
   fac <- gt_facets(c("P", "I"), c("P", "I"), c(np, ni), c(Inf, Inf))

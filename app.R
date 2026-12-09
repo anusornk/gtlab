@@ -95,6 +95,7 @@ ui <- fluidPage(
         textAreaInput("opt", "What-if: one line per scenario, for example R=5 or T=6, R=2 (leave empty for automatic suggestions)", "", rows = 3, width = "100%"),
         textInput("gfac", "G-Facets: label(s) of instrumentation facet(s) to check level by level, for example T", ""),
         checkboxInput("do_ci", "Add 95% bootstrap interval for Coef_G and agreement statistics between raters (a few seconds)", TRUE),
+        textInput("rater_facet", "Agreement statistics: label of the rater facet, for example R (empty = automatic: a crossed facet named rater, judge, scorer, coder, or similar)", ""),
         textInput("ci_facets", "Bootstrap: facet label(s) to resample, for example PI to resample persons and items (empty = automatic: every crossed random facet with at least 5 levels, otherwise the differentiation facet only)", ""),
         textInput("means", "Means: facet sets separated by commas, for example P, T, PT", "")),
       actionButton("run", "Run analysis →", class = "btn-primary")),
@@ -122,7 +123,7 @@ ui <- fluidPage(
       h4("How to cite"),
       tags$p(style = "padding-left:2em; text-indent:-2em;", "Koedsri, A. (2026). ", tags$em(APP_TITLE_APA), paste0(" (Version ", APP_VERSION, ") [Computer software]. Sukhothai Thammathirat Open University.")),
       h4("Licence and use"), lapply(APP_LICENSE, function(x) p(x)),
-      h4("References"), refs_html())
+      h4("References"), .gt_refs_html())
   )
 )
 
@@ -226,7 +227,7 @@ server <- function(input, output, session) {
   observeEvent(input$own, { reset_all(); go(STEP2) })
   observeEvent(input$load_example, {
     if (!nzchar(input$example)) { showNotification("Choose an example from the list first.", type = "warning"); return() }
-    d <- input$example; s <- read_setup(d); fac <- parse_design_text(s$design); md <- gt_parse_measurement(s$meas, fac)
+    d <- input$example; s <- read_setup(d); fac <- .gt_parse_design_text(s$design); md <- gt_parse_measurement(s$meas, fac)
     rows <- lapply(seq_len(fac$m), function(i) { ne <- fac$nest[[i]]
       R_(fac$name[i], fac$letter[i], fac$n[i], parent = if (length(ne)) as.character(max(match(ne, fac$letter))) else "",
          type = if (is.infinite(fac$N[i])) "random" else if (fac$N[i] == fac$n[i]) "fixed" else "finite", N = if (is.finite(fac$N[i])) fac$N[i] else fac$n[i] * 2) })
@@ -262,11 +263,11 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
     if ((dt == "wide" && is.null(rv$wide)) || (dt != "wide" && is.null(rv$lines))) return(list(state = "wait", msg = sprintf("No data yet. Your design needs %s scores.", format(prod(fac$n), big.mark = ","))))
     tryCatch({
       if (dt != "ss") { am <- isTRUE(input$allow_missing)
-        arr <- read_scores(if (dt == "wide") wide_to_long(rv$wide, fac, am) else rv$lines, fac, am); mm <- input$miss_method %||% "reml"; an <- gt_analyze(fac, arr = arr, missing = mm)
+        arr <- gt_read_scores(if (dt == "wide") gt_wide_to_long(rv$wide, fac, am) else rv$lines, fac, am); mm <- input$miss_method %||% "reml"; an <- gt_analyze(fac, arr = arr, missing = mm)
         nobs <- sum(!is.na(arr))
         list(state = "ok", an = an, arr = arr, msg = if (nobs == length(arr)) sprintf("%s of %s scores found · every facet combination is present · no missing values", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","))
-          else sprintf("%s of %s scores found · %s missing · estimated by %s (unbalanced random model); D-study sizes use harmonic means", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","), if (mm == "reml") "REML" else "Henderson's Method 1")) }
-      else { s <- read_ss(rv$lines); an <- gt_analyze(fac, ss = setNames(s$ss, s$src), df = s$df)
+          else sprintf("%s of %s scores found · %s missing · estimated by %s (unbalanced random model); coefficients are for the planned numbers of levels", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","), if (mm == "reml") "REML" else "Henderson's Method 1")) }
+      else { s <- gt_read_ss(rv$lines); an <- gt_analyze(fac, ss = setNames(s$ss, s$src), df = s$df)
         list(state = "ok", an = an, msg = sprintf("%d sources of variance found.", length(s$src))) }
     }, error = function(e) list(state = "bad", msg = paste0(conditionMessage(e), " Check the numbers of levels in step 2 and that every row has a score.")))
   })
@@ -287,23 +288,24 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       an <- dc$an; gs <- gt_gstudy(an, md)
       raw <- !is.na(an$grand_mean) && !isTRUE(an$unbalanced)
       phi <- if (isTRUE(input$do_phi) && raw && !is.na(input$lambda %||% NA)) gt_phi_lambda(gs, input$lambda)
-      otxt <- if (nzchar(trimws(input$opt %||% ""))) input$opt else auto_options(fac)
-      opt <- if (nzchar(trimws(otxt))) tryCatch(optimization_table(an, md, parse_options(otxt)), error = function(e) NULL)
+      otxt <- if (nzchar(trimws(input$opt %||% ""))) input$opt else .gt_auto_options(fac)
+      opt <- if (nzchar(trimws(otxt))) tryCatch(gt_dstudy_table(an, md, .gt_parse_options(otxt)), error = function(e) NULL)
       gf <- trimws(strsplit(input$gfac %||% "", "[, ]+")[[1]]); gf <- gf[nzchar(gf)]
       ms <- trimws(strsplit(input$means %||% "", ",")[[1]]); ms <- lapply(ms[nzchar(ms)], function(x) strsplit(x, "")[[1]])
-      txt <- tryCatch(build_report(input$title %||% "Study", fac, md, an, TRUE, TRUE, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list()),
+      txt <- tryCatch(gt_report(input$title %||% "Study", fac, md, an, TRUE, TRUE, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list()),
                       error = function(e) paste("Could not build the full report:", conditionMessage(e)))
-      ag <- if (raw) tryCatch(agreement(dc$arr, fac, md), error = function(e) NULL)
+      rf <- toupper(gsub("[^A-Za-z]", "", input$rater_facet %||% "")); rf <- if (nzchar(rf)) substr(rf, 1, 1) else NULL
+      ag <- if (raw) tryCatch(gt_agreement(dc$arr, fac, md, rater = rf), error = function(e) NULL)
       cif <- strsplit(gsub("[^A-Za-z]", "", input$ci_facets %||% ""), "")[[1]]; if (!length(cif)) cif <- gt_default_ci_facets(fac, md)
       bf <- if (!is.na(an$grand_mean) && !isFALSE(input$do_ci)) gt_boot_fun(fac, md, an)
       ci <- if (!is.null(bf)) tryCatch(gt_ci(bf$fun, dc$arr, fac, md, B = 500, facets = cif), error = function(e) NULL)
       if (!is.null(ci)) ci$estimator <- bf$estimator
       warn <- c(gt_warnings(an, fac, md, ci), if (!is.null(ci)) bf$note)
-      txt <- paste0(txt, agreement_text(ag), if (!is.null(ci)) sprintf("\n\nBootstrap 95%% interval (%d resamples of %s): Coef_G relative %.3f to %.3f; absolute %.3f to %.3f",
+      txt <- paste0(txt, gt_report_agreement(ag), if (!is.null(ci)) sprintf("\n\nBootstrap 95%% interval (%d resamples of %s): Coef_G relative %.3f to %.3f; absolute %.3f to %.3f",
         ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " + "), ci$q[1, 1], ci$q[2, 1], ci$q[1, 2], ci$q[2, 2]) else "")
       if (length(warn)) txt <- paste0(txt, "\n\nNotes\n-----\n", paste("*", warn, collapse = "\n"))
-      apa <- tryCatch(apa_results(fac, md, an, gs, ci, phi, ag), error = function(e) paste("Could not write the results paragraph:", conditionMessage(e)))
-      facts <- tryCatch(apa_facts(fac, md, an, gs, ci, phi, ag, warn), error = function(e) "")
+      apa <- tryCatch(gt_apa_results(fac, md, an, gs, ci, phi, ag), error = function(e) paste("Could not write the results paragraph:", conditionMessage(e)))
+      facts <- tryCatch(gt_apa_facts(fac, md, an, gs, ci, phi, ag, warn), error = function(e) "")
       txt <- paste0(txt, "\n\nResults paragraph (APA 7 style)\n-------------------------------\n", apa)
       list(fac = fac, md = md, an = an, gs = gs, phi = phi, opt = opt, ag = ag, ci = ci, text = txt, title = input$title %||% "Study", warn = warn, apa = apa, facts = facts,
            script = gt_script(input$title %||% "Study", fac, md, an, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list(), if (!is.null(ci)) ci$facets))
@@ -317,7 +319,7 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       if (!is.null(r$phi)) m("Phi(lambda), cut score", r$phi$value)),
       if (!is.null(r$ci)) p(tags$small(sprintf("95%% bootstrap interval: relative %.2f to %.2f, absolute %.2f to %.2f (%d resamples)", r$ci$q[1, 1], r$ci$q[2, 1], r$ci$q[1, 2], r$ci$q[2, 2], r$ci$B))),
       if (length(r$warn)) div(class = "gt-bad", strong("Please note: "), tags$ul(lapply(r$warn, tags$li))),
-      div(class = "gt-summary", interpret_results(r$gs, r$md, r$fac)),
+      div(class = "gt-summary", gt_interpret(r$gs, r$md, r$fac)),
       if (!is.null(r$ag)) div(class = "gt-summary", strong("Agreement between ", r$ag$rater, ": "),
         sprintf("mean correlation %.2f; ICC absolute agreement %.2f (single) / %.2f (mean of raters); exact match %.0f%%, within 1 point %.0f%%%s.",
           r$ag$mean_r, r$ag$icc[[1]], r$ag$icc[[2]], 100 * r$ag$exact, 100 * r$ag$within1,
@@ -326,9 +328,9 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
   output$report <- renderText({ r <- result(); if (!is.null(r$error)) "" else r$text })
   output$has_plot <- reactive({ r <- result(); is.null(r$error) && !is.null(r$opt) && nrow(r$opt) > 1 })
   outputOptions(output, "has_plot", suspendWhenHidden = FALSE)
-  output$optplot <- renderPlot({ r <- result(); req(is.null(r$error), r$opt); plot_optimization(r$opt, paste("Coef_G by D-study option:", r$title)) })
+  output$optplot <- renderPlot({ r <- result(); req(is.null(r$error), r$opt); gt_plot_dstudy(r$opt, paste("Coef_G by D-study option:", r$title)) })
   output$dl <- downloadHandler(filename = function() paste0("GTLab-report-", format(Sys.Date()), ".txt"),
-    content = function(file) { r <- result(); writeLines(paste0(r$text, report_footer()), file) })
+    content = function(file) { r <- result(); writeLines(paste0(r$text, .gt_report_footer()), file) })
   output$apa_text <- renderUI({ r <- result(); if (!is.null(r$error)) return(NULL); div(class = "gt-summary", r$apa) })
   output$apa_facts <- renderText({ r <- result(); if (!is.null(r$error)) "" else r$facts })
   observeEvent(input$run, rv$grok <- NULL); observeEvent(input$run2, rv$grok <- NULL)
@@ -337,10 +339,10 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
     prov <- input$ai_provider %||% "groq"
     key <- input$xai_key %||% ""
     rv$grok <- withProgress(message = "Asking the AI model…", value = 0.5, tryCatch({
-      out <- if (prov == "worker") worker_interpret(r$facts, if (nzchar(key)) key else Sys.getenv("GTLAB_AI_KEY"), language = input$xai_lang %||% "English")
-             else llm_interpret(r$facts, prov, key, input$xai_model %||% "", input$xai_lang %||% "English")
-      out2 <- tidy_ai_text(as.character(out))
-      list(text = out2, bad = check_numbers(out2, r$facts), issues = check_statements(out2, r$fac, r$md), model = attr(out, "model")) },
+      out <- if (prov == "worker") gt_worker_interpret(r$facts, if (nzchar(key)) key else Sys.getenv("GTLAB_AI_KEY"), language = input$xai_lang %||% "English")
+             else gt_llm_interpret(r$facts, prov, key, input$xai_model %||% "", input$xai_lang %||% "English")
+      out2 <- gt_tidy_ai_text(as.character(out))
+      list(text = out2, bad = gt_check_numbers(out2, r$facts), issues = gt_check_statements(out2, r$fac, r$md), model = attr(out, "model")) },
       error = function(e) list(error = conditionMessage(e))))
     updateTextInput(session, "xai_key", value = "") })
   output$grok_out <- renderUI({ g <- rv$grok; if (is.null(g)) return(NULL)
@@ -359,6 +361,6 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
   output$dl_script <- downloadHandler(filename = function() paste0("GTLab-analysis-", format(Sys.Date()), ".R"),
     content = function(file) { r <- result(); writeLines(r$script, file, useBytes = TRUE) })
   output$dlplot <- downloadHandler(filename = function() paste0("GTLab-coef-plot-", format(Sys.Date()), ".png"),
-    content = function(file) { r <- result(); png(file, width = 1600, height = 1000, res = 200); plot_optimization(r$opt, paste("Coef_G by D-study option:", r$title)); dev.off() })
+    content = function(file) { r <- result(); png(file, width = 1600, height = 1000, res = 200); gt_plot_dstudy(r$opt, paste("Coef_G by D-study option:", r$title)); dev.off() })
 }
 shinyApp(ui, server)

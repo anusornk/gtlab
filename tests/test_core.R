@@ -82,7 +82,7 @@ bad <- tryCatch(gt_parse_measurement("SQ/C", fac), error = function(e) "err")
 ok(identical(bad, "err"), "differentiation facet nested in an instrumentation facet is rejected")
 ## 8. Brennan (2001) synthetic data set 4 vs. numbers printed in the EduG User Guide
 source("R/helpers.R")
-fac <- parse_design_text("Persons;P;10;INF\nTasks;T;3;3\nRaters;R:T;4;INF")
+fac <- .gt_parse_design_text("Persons;P;10;INF\nTasks;T;3;3\nRaters;R:T;4;INF")
 an <- gt_analyze(fac, arr = gt_array_from_vector(as.numeric(readLines("examples/01_Brennan4_Px(R-in-T)_T-fixed/data.txt")), fac))
 md <- gt_parse_measurement("P/TR", fac); gs <- gt_gstudy(an, md)
 ok(round(gs$coef_abs, 3) == 0.723, sprintf("Brennan 4, T fixed: Coef_G absolute = %.3f (guide: 0.723)", gs$coef_abs))

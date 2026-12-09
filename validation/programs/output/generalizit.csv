@@ -1,0 +1,53 @@
+dataset,quantity,source,value
+B4_Trandom,vc,p,0.4731
+B4_Trandom,vc,t,0.3252
+B4_Trandom,vc,r:t,0.6475
+B4_Trandom,vc,p x t,0.5596
+B4_Trandom,vc,p x (r:t),2.3802
+B4_Trandom,coef_rel,p,0.5514
+B4_Trandom,coef_abs,p,0.4637
+PIO_random,vc,p,0.6937
+PIO_random,vc,i,0.1772
+PIO_random,vc,o,0.1335
+PIO_random,vc,p x i,0.2778
+PIO_random,vc,p x o,0.0615
+PIO_random,vc,i x o,-0.0032
+PIO_random,vc,p x i x o,0.7416
+PIO_random,coef_rel,p,0.8332
+PIO_random,coef_abs,p,0.7469
+P_IinO,vc,p,1.0666
+P_IinO,vc,o,0.0403
+P_IinO,vc,i:o,0.24
+P_IinO,vc,p x o,0.1997
+P_IinO,vc,p x (i:o),0.75
+P_IinO,coef_rel,p,0.8592
+P_IinO,coef_abs,p,0.8297
+PinS_I,vc,s,0.598
+PinS_I,vc,i,0.1502
+PinS_I,vc,p:s,0.6792
+PinS_I,vc,s x i,0.0698
+PinS_I,vc,(p:s) x i,0.7633
+PIO_miss10,vc,p,0.7411
+PIO_miss10,vc,i,0.1624
+PIO_miss10,vc,o,0.184
+PIO_miss10,vc,p x i,0.2514
+PIO_miss10,vc,p x o,0.0826
+PIO_miss10,vc,i x o,-0.0134
+PIO_miss10,vc,p x i x o,0.7364
+PIO_miss30,vc,p,0.7552
+PIO_miss30,vc,i,0.258
+PIO_miss30,vc,o,0.1992
+PIO_miss30,vc,p x i,0.1192
+PIO_miss30,vc,p x o,-0.015
+PIO_miss30,vc,i x o,-0.0716
+PIO_miss30,vc,p x i x o,0.8787
+P_IinO_miss20,vc,p,1.1292
+P_IinO_miss20,vc,o,-0.0219
+P_IinO_miss20,vc,i:o,0.3535
+P_IinO_miss20,vc,p x o,0.3053
+P_IinO_miss20,vc,p x (i:o),0.6813
+PinS_I_miss20,vc,s,0.5988
+PinS_I_miss20,vc,i,0.2116
+PinS_I_miss20,vc,p:s,0.6974
+PinS_I_miss20,vc,s x i,0.0631
+PinS_I_miss20,vc,(p:s) x i,0.7438
