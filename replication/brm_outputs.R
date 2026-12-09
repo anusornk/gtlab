@@ -44,6 +44,30 @@ chunk("M3", cat(paste(cf, collapse = ""), bf$estimator, "\n")); chunk("M4", prin
 chunk("M5", cat(strwrap(gt_apa_results(fr, mr, a_reml, gr, cir), 78), sep = "\n"))
 chunk("M6", cat(head(gt_apa_facts(fr, mr, a_reml, gr, cir, warn = c(gt_warnings(a_reml, fr, mr, cir), bf$note)) |> strsplit("\n") |> unlist(), 6), sep = "\n"))
 chunk("M7", cat(head(gt_script("Example", fr, mr, a_reml, ci_facets = cf), 14), sep = "\n"))
+## Example 4: real essays (examples/13), criteria fixed
+fac <- gt_facets(c("Essays", "Raters", "Criteria"), c("P", "R", "C"), n = c(32, 44, 4), N = c(Inf, Inf, 4))
+md <- gt_parse_measurement("P/RC", fac)
+y <- gt_array_from_vector(as.numeric(readLines("examples/13_Real_essays_PxRxC_criteria-fixed/data.txt")), fac)
+an <- gt_analyze(fac, arr = y)
+chunk("E1", cat(gt_report_anova(an), "\n"))
+chunk("E2", for (r in c(1, 2, 3)) { g <- gt_dstudy(an, md, n = c(R = r)); cat(sprintf("R = %d: Coef_G relative = %.3f, absolute = %.3f\n", r, g$coef_rel, g$coef_abs)) })
+ag <- gt_agreement(y, fac, md, rater = "R")
+chunk("E3", print(round(c(mean_r = ag$mean_r, ICC21 = ag$icc[[1]], ICC2k = ag$icc[[2]], kappa = ag$kappa), 3)))
+est1 <- function(a) { g <- gt_dstudy(gt_analyze(fac, arr = a), md, n = c(R = 1)); c(g$coef_rel, g$coef_abs) }
+ci1 <- gt_ci(est1, y, fac, md, B = 500, seed = 1, facets = c("P", "R"))
+chunk("E4", print(round(ci1$q, 3)))
+fc <- gt_facets(c("Essays", "Raters", "Criteria"), c("P", "R", "C"), n = c(32, 44, 4), N = c(Inf, Inf, Inf))
+gc <- gt_dstudy(gt_analyze(fc, arr = y), gt_parse_measurement("P/RC", fc), n = c(R = 1))
+chunk("E5", cat(sprintf("Criteria random, R = 1: Coef_G relative = %.3f, absolute = %.3f\n", gc$coef_rel, gc$coef_abs)))
+## Example 5: real reviews (examples/14), sparse
+fr <- gt_facets(c("Papers", "Reviewers"), c("P", "R"), n = c(57, 20), N = c(Inf, Inf)); mr <- gt_parse_measurement("P/R", fr)
+yr <- gt_array_from_vector(as.numeric(readLines("examples/14_Real_reviews_PxR_sparse/data.txt")), fr)
+ar <- gt_analyze(fr, arr = yr)
+chunk("S1", print(round(setNames(ar$rand, names(ar$srcs)), 3)))
+chunk("S2", print(round(rbind(declared = unlist(gt_gstudy(ar, mr)[c("coef_rel", "coef_abs")]),
+  collected = unlist(gt_gstudy(ar, mr, n_basis = "observed")[c("coef_rel", "coef_abs")])), 3)))
+chunk("S4", for (r in c(2, 3, 4)) { g <- gt_dstudy(ar, mr, n = c(R = r)); cat(sprintf("R = %d: Coef_G relative = %.3f, absolute = %.3f\n", r, g$coef_rel, g$coef_abs)) })
+chunk("S3", cat(strwrap(gt_apa_results(fr, mr, ar, gt_gstudy(ar, mr)), 78), sep = "\n"))
 ## Section 5.5 timing
 set.seed(2026); a <- gen(50); f3 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), c(50, 15, 2), rep(Inf, 3)); m3 <- gt_parse_measurement("P/IR", f3)
 chunk("L9", cat(sprintf("%.1f ms\n", 1000 * system.time(for (k in 1:100) gt_gstudy(gt_analyze(f3, arr = a), m3))[["elapsed"]] / 100)))

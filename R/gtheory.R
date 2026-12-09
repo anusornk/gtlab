@@ -396,7 +396,10 @@ gt_dstudy <- function(an, md, n = NULL, N = NULL) {
   fixed_before <- fac$N == fac$n
   f2$N[fixed_before & is.null(N)] <- f2$n[fixed_before & is.null(N)]
   srcs <- .gt_sources(f2); names(srcs) <- vapply(srcs, `[[`, "", "name")
-  DF <- vapply(srcs, `[[`, 0, "df"); active <- DF > 0
+  DF <- vapply(srcs, `[[`, 0, "df")
+  # A source keeps the status it had in the G study: with one level of a facet in the D study (n = 1) its
+  # degrees of freedom are 0, but its variance still enters the error (it is confounded, not absent).
+  active <- an$active[match(names(srcs), names(an$srcs))]; active[is.na(active)] <- DF[is.na(active)] > 0
   EMS <- as.vector(.gt_ems(f2, srcs, FALSE) %*% an$rand)
   mixed <- .gt_solve(.gt_ems(f2, srcs, TRUE), EMS, active)
   wh <- vapply(srcs, function(s) .gt_whimbey(f2, s$A), 0)

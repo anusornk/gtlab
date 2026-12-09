@@ -92,6 +92,11 @@ ok(round(gt_phi_lambda(gs, 4)$value, 3) == 0.811, "Phi(lambda), cut score 4 = 0.
 p <- gt_phi_lambda(gs, 4.5)
 ok(p$restricted && round(p$raw, 3) == 0.698 && round(p$value, 3) == 0.723, "cut score 4.5: raw 0.698, restricted 0.723 (guide)")
 ok(all(round(an$rand[1:5], 4) == c(0.4731, 0.3252, 0.5596, 0.6475, 2.3802)), "variance components equal Brennan (2001)")
+## D study with one level of a facet (n = 1): its sources stay in the error (bug fixed in 0.4.0)
+set.seed(31); y1 <- array(rnorm(20 * 5 * 3), c(20, 5, 3)) + rnorm(20)
+f1 <- gt_facets(c("P", "R", "C"), c("P", "R", "C"), c(20, 5, 3), c(Inf, Inf, 3)); m1 <- gt_parse_measurement("P/RC", f1)
+a1 <- gt_analyze(f1, arr = y1); v1 <- setNames(a1$mixed, names(a1$srcs)); d1 <- gt_dstudy(a1, m1, n = c(R = 1))
+ok(abs(d1$coef_rel - v1[["P"]] / (v1[["P"]] + pmax(0, v1[["PR"]]) + pmax(0, v1[["PRC"]]) / 3)) < 1e-10, "D study with one rater keeps the rater sources in the error")
 cat("\nAll tests passed.\n")
 
 ## Fixed facet in the highest-order interaction (residual stays in error)

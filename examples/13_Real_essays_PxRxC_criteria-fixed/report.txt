@@ -1,0 +1,47 @@
+Real data: 32 essays x 44 raters x 4 criteria (criteria fixed)
+==============================================================
+Observation & estimation design
+    Facet Label Observed Universe Status
+   Essays     P       32      INF random
+   Raters     R       44      INF random
+ Criteria     C        4        4  fixed
+
+Measurement design: P / RC
+
+Analysis of variance
+ Source        SS   df      MS Random  Mixed Corrected  Pct     SE
+      P 2135.4373   31 68.8851 0.3731 0.3884    0.3884 55.6 0.0964
+      R  112.2434   43  2.6103 0.0133 0.0163    0.0163  2.3 0.0043
+      C   24.7974    3  8.2658 0.0035 0.0035    0.0027  0.4 0.0037
+     PR  706.3986 1333  0.5299 0.0803 0.0803    0.0803 11.5 0.0053
+     PC  269.7537   93  2.9006 0.0612 0.0612    0.0459  6.6 0.0096
+     RC   76.0698  129  0.5897 0.0119 0.0119    0.0089  1.3 0.0023
+    PRC  835.1291 3999  0.2088 0.2088 0.2088    0.1566 22.4 0.0047
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 0.3884   0.0000    0.0   0.0000    0.0
+      R 0.0000   0.0000    0.0   0.0004   10.9
+      C 0.0000   0.0000    0.0   0.0000    0.0
+     PR 0.0000   0.0018   60.6   0.0018   54.0
+     PC 0.0000   0.0000    0.0   0.0000    0.0
+     RC 0.0000   0.0000    0.0   0.0000    0.0
+    PRC 0.0000   0.0012   39.4   0.0012   35.1
+
+Sum of variances    true = 0.3884   relative error = 0.0030   absolute error = 0.0034
+Standard deviation  relative = 0.0549   absolute = 0.0581
+Coef_G relative = 0.992    Coef_G absolute = 0.991
+Grand mean = 1.4945   sampling variance of grand mean = 0.0126   SE = 0.1121
+
+Optimization (D study)
+ Option Design n.P n.R n.C Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs
+      1    R=1  32   1   4      0.746      0.723   0.3884  0.1325  0.1487
+      2    R=2  32   2   4      0.854      0.839   0.3884  0.0662  0.0744
+      3    R=3  32   3   4      0.898      0.887   0.3884  0.0442  0.0496
+      4    R=5  32   5   4      0.936      0.929   0.3884  0.0265  0.0297
+ SD_rel SD_abs
+ 0.3640 0.3857
+ 0.2574 0.2727
+ 0.2101 0.2227
+ 0.1628 0.1725
+

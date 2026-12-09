@@ -1,0 +1,8 @@
+title=Real data: 32 essays x 44 raters x 4 criteria (criteria fixed)
+design=Essays;P;32;INF|Raters;R;44;INF|Criteria;C;4;4
+meas=P/RC
+lambda=
+opt=R=1|R=2|R=3|R=5
+gfac=
+means=
+note=REAL data: the 32 essays that all 44 raters scored on four criteria (0-3) in data.immer03 of the R package immer (Robitzsch & Steinfeld; GPL >= 2).

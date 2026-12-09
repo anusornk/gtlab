@@ -88,4 +88,19 @@ ok(best - f(r$rand) < 1e-6 && all(r$rand >= 0), "pure-noise data: REML at the ma
 set.seed(9); y <- matrix(rnorm(400), 40) + rnorm(40); y[1, ] <- NA; y[, 3] <- NA                     # a person and an item with no scores
 r <- gt_analyze(gt_facets(c("P", "I"), c("P", "I"), c(40, 10), inf(2)), arr = y)
 ok(identical(r$method, "REML") && all(is.finite(r$rand)), "a person and an item with no scores at all")
+## Sparse rater assignment (2 of 8 raters per person): both coefficients reported, the collected-score ones first
+source("R/interpret.R")
+set.seed(11); np <- 96; y <- outer(rnorm(np), rep(1, 8)) + matrix(rnorm(np * 8), np)
+for (i in 1:np) y[i, -sample(8, 2)] <- NA
+fs <- gt_facets(c("Persons", "Raters"), c("P", "R"), c(np, 8), inf(2)); ms <- gt_parse_measurement("P/R", fs)
+as <- gt_analyze(fs, arr = y); oc <- .gt_observed_coefs(as, ms)
+ok(isTRUE(oc$sparse) && abs(oc$ratio[["R"]] - 0.25) < 1e-9, "sparse design detected (2.00 of 8 raters per person)")
+ok(oc$gs$coef_rel < gt_gstudy(as, ms)$coef_rel, "collected-score coefficient below the declared-design coefficient")
+ap <- gt_apa_results(fs, ms, as, gt_gstudy(as, ms))
+ok(grepl("reliability is reported for the scores collected", ap) && grepl("no one received", ap), "APA paragraph leads with the collected-score coefficients")
+ok(any(grepl("which no one received", gt_warnings(as, fs, ms))), "warning names the collected-score coefficients")
+fm <- gt_facets(c("Persons", "Items", "Occasions"), c("P", "I", "O"), c(20, 6, 2), inf(3)); mm <- gt_parse_measurement("P/IO", fm)
+set.seed(12); ym <- array(rnorm(240), c(20, 6, 2)) + rnorm(20); ym[sample(240, 24)] <- NA
+am <- gt_analyze(fm, arr = ym); ocm <- .gt_observed_coefs(am, mm)
+ok(!isTRUE(ocm$sparse) && grepl("for the incomplete scores collected", gt_apa_results(fm, mm, am, gt_gstudy(am, mm))), "10% random deletion: not sparse, both coefficients in the paragraph")
 cat("\nAll unbalanced tests passed.\n")

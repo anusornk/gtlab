@@ -1,0 +1,38 @@
+Real data: 57 papers, 2-4 of 20 reviewers each (sparse)
+=======================================================
+Observation & estimation design
+     Facet Label Observed Universe Status
+    Papers     P       57      INF random
+ Reviewers     R       20      INF random
+
+Measurement design: P / R
+
+Variance components estimated by REML from 128 of 1140 scores (SS, df and MS are not defined for incomplete data)
+ Source      SS df      MS Random  Mixed Corrected  Pct     SE
+      P    .    NA    .    1.3518 1.3518    1.3518 50.0 0.3842
+      R    .    NA    .    0.1306 0.1306    0.1306  4.8 0.1372
+     PR    .    NA    .    1.2187 1.2187    1.2187 45.1 0.2300
+
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 1.3518   0.0000    0.0   0.0000    0.0
+      R 0.0000   0.0000    0.0   0.0065    9.7
+     PR 0.0000   0.0609  100.0   0.0609   90.3
+
+Sum of variances    true = 1.3518   relative error = 0.0609   absolute error = 0.0675
+Standard deviation  relative = 0.2469   absolute = 0.2597
+Coef_G relative = 0.957    Coef_G absolute = 0.952
+Grand mean = 5.1094   sampling variance of grand mean = 0.0313   SE = 0.1770
+
+Coefficients above are for the declared design. For the scores collected (harmonic means: Reviewers = 2.17 of 20): Coef_G relative = 0.707    Coef_G absolute = 0.685  <- report these: far fewer levels were observed than declared
+
+Optimization (D study)
+ Option Design n.P n.R Coef_G_rel Coef_G_abs Var_true Var_rel Var_abs SD_rel
+      1    R=2  57   2      0.689      0.667   1.3518  0.6094  0.6747 0.7806
+      2    R=3  57   3      0.769      0.750   1.3518  0.4062  0.4498 0.6374
+      3    R=4  57   4      0.816      0.800   1.3518  0.3047  0.3373 0.5520
+ SD_abs
+ 0.8214
+ 0.6706
+ 0.5808
+

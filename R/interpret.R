@@ -53,6 +53,9 @@ gt_apa_facts <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL, warn
          paste0("- ", vapply(seq_along(act), function(k) sprintf("%s [%s]: %s; %.1f%%", .gt_src_name(srcs[k], fac), srcs[k], .gt_apa_v(an$corr[act[k]]), if (tot > 0) 100 * v[k] / tot else 0), "")),
          sprintf("Universe-score variance = %s; relative error variance = %s; absolute error variance = %s.", .gt_apa_v(gs$var_true), .gt_apa_v(gs$var_rel), .gt_apa_v(gs$var_abs)),
          sprintf("Generalizability coefficient (relative, E rho^2) = %s; dependability coefficient (absolute, Phi) = %s.", .gt_apa_r(gs$coef_rel), .gt_apa_r(gs$coef_abs)))
+  oc <- .gt_observed_coefs(an, md)
+  if (!is.null(oc)) L <- c(L, sprintf("The coefficients above are for the declared design. For the incomplete scores collected (harmonic means: %s): relative = %s; absolute = %s.%s",
+       oc$levels, .gt_apa_r(oc$gs$coef_rel), .gt_apa_r(oc$gs$coef_abs), if (oc$sparse) " The levels observed per object are far fewer than declared, so the coefficients for the scores collected are the ones that describe the reported scores." else ""))
   if (!is.null(ci)) L <- c(L, sprintf("95%% bootstrap percentile intervals (%d resamples of %s): relative [%s, %s]; absolute [%s, %s].",
        ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " and "), .gt_apa_r(ci$q[1, 1]), .gt_apa_r(ci$q[2, 1]), .gt_apa_r(ci$q[1, 2]), .gt_apa_r(ci$q[2, 2])))
   if (!is.null(phi)) L <- c(L, sprintf("Phi(lambda) for cut score %s = %s.", format(phi$lambda), .gt_apa_r(phi$value)))
@@ -98,6 +101,21 @@ gt_apa_results <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL) {
   if (length(low)) s3 <- paste0(s3, sprintf(" With only %s, the estimates involving %s are imprecise.",
       paste(vapply(low, function(l) sprintf("%g levels of %s", fn$n[match(l, fn$letter)], fn$name[match(l, fn$letter)]), ""), collapse = " and "),
       paste(fac$name[match(low, fac$letter)], collapse = " and ")))
+  oc <- .gt_observed_coefs(an, md)
+  if (!is.null(oc)) {
+    unit <- sprintf("each level of %s", paste(fac$name[match(md$D, fac$letter)], collapse = " \u00d7 "))
+    if (oc$sparse) {
+      mo <- c(oc$gs$coef_rel, oc$gs$coef_abs) >= .80
+      bo <- if (all(mo)) "Both met the conventional .80 benchmark." else if (!any(mo)) "Both fell below the conventional .80 benchmark."
+        else if (mo[1]) "The generalizability coefficient met the conventional .80 benchmark, whereas the dependability coefficient did not."
+        else "The dependability coefficient met the conventional .80 benchmark, whereas the generalizability coefficient did not."
+      s3 <- sprintf(" Because %s was observed with far fewer levels than declared (harmonic means: %s), reliability is reported for the scores collected: E\u03c1\u00b2 = %s and \u03a6 = %s. %s For the declared design, the mean over all levels that no one received, the coefficients would be E\u03c1\u00b2 = %s%s and \u03a6 = %s%s.",
+        unit, oc$levels, .gt_apa_r(oc$gs$coef_rel), .gt_apa_r(oc$gs$coef_abs), bo,
+        .gt_apa_r(gs$coef_rel), sub(",$", "", cit(1)), .gt_apa_r(gs$coef_abs), sub(",$", "", cit(2)))
+      if (!is.null(ci)) s3 <- paste0(s3, sprintf(" The intervals, bootstrap percentile intervals from %d resamples of %s, are for the declared design.", ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " and ")))
+    } else s3 <- paste0(s3, sprintf(" These coefficients are for the declared design; for the incomplete scores collected (harmonic means: %s), E\u03c1\u00b2 = %s and \u03a6 = %s.",
+              oc$levels, .gt_apa_r(oc$gs$coef_rel), .gt_apa_r(oc$gs$coef_abs)))
+  }
   s4 <- if (!is.null(phi)) sprintf(" For a cut score of %s, Φ(λ) = %s.", format(phi$lambda), .gt_apa_r(phi$value)) else ""
   s5 <- if (!is.null(ag)) sprintf(" Across the %d %s, the mean inter-rater correlation was %s, ICC(2,1) = %s, and ICC(2,%d) = %s%s.",
     ag$k, ag$rater, .gt_apa_r(ag$mean_r), .gt_apa_r(ag$icc[[1]]), ag$k, .gt_apa_r(ag$icc[[2]]), if (!is.null(ag$kappa)) sprintf("; quadratic weighted κ = %s", .gt_apa_r(ag$kappa)) else "") else ""

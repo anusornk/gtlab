@@ -71,7 +71,7 @@ gt_report_agreement <- function(ag) {
   out <- c(out, utils::capture.output(print(round(ag$cor, 3))))
   out <- c(out, sprintf("Mean pairwise correlation = %s", f3(ag$mean_r)), "", "Intraclass correlation:",
            sprintf("  %s = %s", names(ag$icc), f3(ag$icc)), "",
-           sprintf("Score-by-score agreement (all pairs of levels): exact = %.1f%%, within 1 point = %.1f%%", 100 * ag$exact, 100 * ag$within1))
+           sprintf("Score-by-score gt_agreement (all pairs of levels): exact = %.1f%%, within 1 point = %.1f%%", 100 * ag$exact, 100 * ag$within1))
   if (!is.null(ag$kappa)) out <- c(out, sprintf("Quadratic weighted kappa (mean over pairs) = %s", f3(ag$kappa)))
   if (!is.null(ag$by_other)) { out <- c(out, "", sprintf("By %s: mean pairwise correlation across %s and largest difference between level means", ag$other, ag$objects))
     out <- c(out, utils::capture.output(print(round(ag$by_other, 3), row.names = FALSE))) }
@@ -86,7 +86,10 @@ gt_ci <- function(an_fun, arr, fac, md, B = 500, seed = 1, facets = NULL) {
   if (!length(fl) || (is.null(facets) && length(md$D) != 1)) return(NULL)
   d <- match(fl, fac$letter); if (anyNA(d)) return(NULL)
   if (any(lengths(fac$nest[d]) > 0)) return(NULL)          # nested facets follow their parent
-  if (any(fac$n[d] < (if (is.null(facets)) 10 else 5))) return(NULL)
+  # The default selection (gt_default_ci_facets) uses facets with at least 5 levels. A facet named explicitly
+  # may have as few as 2: with 2-4 raters, resampling raters too gave near-nominal coverage of Phi
+  # (validation/simulation_raters.R), at the cost of a conservative interval for E rho^2.
+  if (any(fac$n[d] < (if (is.null(facets)) 10 else 2))) return(NULL)
   set.seed(seed)
   est <- function(a) tryCatch(an_fun(a), error = function(e) c(NA_real_, NA_real_))
   one <- function() {

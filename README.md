@@ -78,7 +78,7 @@ Run the tests with `Rscript tests/test_core.R` (and `test_unbalanced.R`, `test_f
 ### How to cite
 Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.4.0) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
 
-This DOI always resolves to the latest version; each version also has its own DOI on Zenodo. Version 0.4.0: https://doi.org/10.5281/zenodo.24963104. Version 0.3.0: https://doi.org/10.5281/zenodo.24962856 (0.3.1 changes documentation only). Methods: Cardinet & Tourneur (1985); Cardinet, Johnson & Pini (2010); Brennan (2001); see `REFERENCES.md`.
+This DOI always resolves to the latest version; each version also has its own DOI on Zenodo. Version 0.3.0: https://doi.org/10.5281/zenodo.24962856; version 0.3.1 (documentation only): https://doi.org/10.5281/zenodo.24963104. Methods: Cardinet & Tourneur (1985); Cardinet, Johnson & Pini (2010); Brennan (2001); see `REFERENCES.md`.
 
 ### License
 GNU General Public License v3 or later (`LICENSE.txt`). You may use, study, change, and share GTLab, including for teaching and research; changed versions must keep the copyright notice and the same license, with source code.
@@ -147,7 +147,7 @@ GTLab ประมาณองค์ประกอบความแปรป�
 ### การอ้างอิง
 Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.4.0) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
 
-DOI ข้างต้นชี้ไปรุ่นล่าสุดเสมอ และแต่ละรุ่นมี DOI ของตนเองบน Zenodo รุ่น 0.4.0: https://doi.org/10.5281/zenodo.24963104 รุ่น 0.3.0: https://doi.org/10.5281/zenodo.24962856 (รุ่น 0.3.1 แก้เฉพาะเอกสาร) รายการอ้างอิงด้านวิธีการอยู่ใน `REFERENCES.md`
+DOI ข้างต้นชี้ไปรุ่นล่าสุดเสมอ และแต่ละรุ่นมี DOI ของตนเองบน Zenodo รุ่น 0.3.0: https://doi.org/10.5281/zenodo.24962856 รุ่น 0.3.1 (แก้เฉพาะเอกสาร): https://doi.org/10.5281/zenodo.24963104 รายการอ้างอิงด้านวิธีการอยู่ใน `REFERENCES.md`
 
 ### สัญญาอนุญาต
 GNU GPL รุ่น 3 หรือใหม่กว่า (`LICENSE.txt`) ใช้ ศึกษา ดัดแปลง และแจกต่อได้ รวมถึงเพื่อการสอนและการวิจัย ฉบับที่ดัดแปลงต้องคงประกาศลิขสิทธิ์ ใช้สัญญาอนุญาตเดียวกัน และเปิดซอร์สโค้ด

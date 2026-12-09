@@ -1,6 +1,6 @@
 # GTLab: a Generalizability Theory toolkit and Shiny application in R (Asst. Prof. Anusorn Koedsri)
 # Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan).
-# Run:  double-click Run-GTLab.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
+# Run:  double-click Run-EduG.command (macOS) / Run-GTLab.bat (Windows)   or   Rscript launch.R
 library(shiny)
 for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R", "R/interpret.R", "R/about.R")) source(f, local = TRUE, encoding = "UTF-8")
 
@@ -236,6 +236,7 @@ server <- function(input, output, session) {
     updateTextInput(session, "title", value = s$title); updateTextAreaInput(session, "opt", value = s$opt); updateTextInput(session, "gfac", value = s$gfac)
     updateTextInput(session, "means", value = s$means); updateCheckboxInput(session, "do_phi", value = nzchar(s$lambda))
     if (nzchar(s$lambda)) updateNumericInput(session, "lambda", value = as.numeric(s$lambda))
+    updateCheckboxInput(session, "allow_missing", value = any(trimws(rv$lines) %in% c("NA", "")))
     updateRadioButtons(session, "dtype", selected = "raw"); updateTextAreaInput(session, "paste", value = ""); rv$wide <- NULL; go(STEP2) })
 
   # ---------- data (one source at a time) ----------
@@ -266,7 +267,7 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
         arr <- gt_read_scores(if (dt == "wide") gt_wide_to_long(rv$wide, fac, am) else rv$lines, fac, am); mm <- input$miss_method %||% "reml"; an <- gt_analyze(fac, arr = arr, missing = mm)
         nobs <- sum(!is.na(arr))
         list(state = "ok", an = an, arr = arr, msg = if (nobs == length(arr)) sprintf("%s of %s scores found · every facet combination is present · no missing values", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","))
-          else sprintf("%s of %s scores found · %s missing · estimated by %s (unbalanced random model); coefficients are for the planned numbers of levels", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","), if (mm == "reml") "REML" else "Henderson's Method 1")) }
+          else sprintf("%s of %s scores found · %s missing · estimated by %s (unbalanced random model); coefficients are given for the declared design and for the scores collected", format(nobs, big.mark = ","), format(prod(fac$n), big.mark = ","), format(length(arr) - nobs, big.mark = ","), if (mm == "reml") "REML" else "Henderson's Method 1")) }
       else { s <- gt_read_ss(rv$lines); an <- gt_analyze(fac, ss = setNames(s$ss, s$src), df = s$df)
         list(state = "ok", an = an, msg = sprintf("%d sources of variance found.", length(s$src))) }
     }, error = function(e) list(state = "bad", msg = paste0(conditionMessage(e), " Check the numbers of levels in step 2 and that every row has a score.")))
@@ -307,7 +308,7 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
       apa <- tryCatch(gt_apa_results(fac, md, an, gs, ci, phi, ag), error = function(e) paste("Could not write the results paragraph:", conditionMessage(e)))
       facts <- tryCatch(gt_apa_facts(fac, md, an, gs, ci, phi, ag, warn), error = function(e) "")
       txt <- paste0(txt, "\n\nResults paragraph (APA 7 style)\n-------------------------------\n", apa)
-      list(fac = fac, md = md, an = an, gs = gs, phi = phi, opt = opt, ag = ag, ci = ci, text = txt, title = input$title %||% "Study", warn = warn, apa = apa, facts = facts,
+      list(fac = fac, md = md, an = an, gs = gs, oc = .gt_observed_coefs(an, md), phi = phi, opt = opt, ag = ag, ci = ci, text = txt, title = input$title %||% "Study", warn = warn, apa = apa, facts = facts,
            script = gt_script(input$title %||% "Study", fac, md, an, if (!is.null(phi)) input$lambda, otxt, gf, if (raw) ms else list(), if (!is.null(ci)) ci$facets))
     })
   })
@@ -315,7 +316,9 @@ observeEvent(input$use_paste, { if (!nzchar(trimws(input$paste))) { showNotifica
     if (!is.null(r$error)) return(div(class = "gt-bad", strong("We could not run the analysis. "), r$error))
     m <- function(label, v) column(3, div(class = "gt-metric", div(class = "l", label), div(class = "v", sprintf("%.2f", v))))
     tagList(h4(r$title), fluidRow(
-      m("Relative reliability (Coef_G)", r$gs$coef_rel), m("Absolute reliability (Coef_G)", r$gs$coef_abs),
+      if (is.null(r$oc)) tagList(m("Relative reliability (Coef_G)", r$gs$coef_rel), m("Absolute reliability (Coef_G)", r$gs$coef_abs))
+      else tagList(m("Relative, declared design", r$gs$coef_rel), m("Absolute, declared design", r$gs$coef_abs),
+                   m("Relative, scores collected", r$oc$gs$coef_rel), m("Absolute, scores collected", r$oc$gs$coef_abs)),
       if (!is.null(r$phi)) m("Phi(lambda), cut score", r$phi$value)),
       if (!is.null(r$ci)) p(tags$small(sprintf("95%% bootstrap interval: relative %.2f to %.2f, absolute %.2f to %.2f (%d resamples)", r$ci$q[1, 1], r$ci$q[2, 1], r$ci$q[1, 2], r$ci$q[2, 2], r$ci$B))),
       if (length(r$warn)) div(class = "gt-bad", strong("Please note: "), tags$ul(lapply(r$warn, tags$li))),

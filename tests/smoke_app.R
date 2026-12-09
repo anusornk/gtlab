@@ -9,10 +9,12 @@ testServer(app, {
   ## 1. every bundled example, with every option the example sets
   for (d in ex) {
     session$setInputs(example = d, load_example = runif(1))
-    session$setInputs(dtype = "raw", allow_missing = FALSE, do_ci = TRUE, ci_facets = "", run = runif(1))
+    session$setInputs(dtype = "raw", allow_missing = any(readLines(file.path(d, "data.txt")) == "NA"), do_ci = TRUE, ci_facets = "", run = runif(1))
     r <- result()
     chk(is.null(r$error) && is.finite(r$gs$coef_rel) && nchar(r$apa) > 100 && length(r$script) > 10, paste("example", basename(d)))
   }
+  session$setInputs(example = ex[grepl("^14", basename(ex))], load_example = runif(1)); session$setInputs(run = runif(1)); r <- result()
+  chk(isTRUE(input$allow_missing) && isTRUE(r$oc$sparse) && grepl("scores collected", r$apa), "sparse real example: missing box ticked, collected-score coefficients reported")
   ## 2. downloads of the last example
   f <- output$dl; chk(file.exists(f) && any(grepl("Coef_G", readLines(f))), "report download")
   f <- output$dl_apa; chk(file.exists(f) && any(grepl("APA", readLines(f))), "APA paragraph download")

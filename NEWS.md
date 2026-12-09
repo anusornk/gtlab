@@ -1,15 +1,45 @@
 # GTLab NEWS
 
-## 0.4.0 (2026-12-09)
+## 0.4.0 (unreleased)
 
-### Results change for data with missing scores
+### Bug fix: decision studies with one level of a facet
 
-**If some scores in your data are missing, GTLab 0.4.0 reports different coefficients from 0.3.x for the same
-file.** Version 0.3.x computed the coefficients with the harmonic mean of the observed numbers of levels;
-0.4.0 uses the planned numbers of levels declared in the design, so the coefficients describe the
-measurement procedure as designed and are usually higher. The variance components are unchanged.
-To obtain the 0.3.x values, use `gt_gstudy(an, md, n_basis = "observed")`; the report's warnings also give
-them. Complete data give the same results as before.
+`gt_dstudy()` dropped every source that involves a facet when the decision study set that facet to one level
+(for example one rater), because those sources then have no degrees of freedom; the coefficients came out too
+high (1.000 for one rater with a fixed criteria facet). Sources now keep the status they had in the G study.
+Decision studies with two or more levels of every facet were not affected.
+
+### Real-data examples
+
+Example 13 (32 essays scored by all 44 raters on four criteria) and example 14 (57 conference papers, 2 to 4 of
+20 reviewers per paper) come from the R package immer (Robitzsch & Steinfeld; GPL >= 2); rebuild them with
+`tests/make_examples_real.R`. When an example contains missing scores, the app ticks "Some scores are missing".
+
+### Coefficients with missing scores: declared design and scores collected
+
+With incomplete data, the results page, the warnings, the full report and the APA paragraph now give two
+pairs of coefficients: one for the declared design (the numbers of levels in step 2) and one for the scores
+actually collected (harmonic-mean numbers of observed levels; Brennan, 2001). When some facet of
+generalization was observed, per object of measurement, at fewer than 75% of its declared levels (for example
+2 of 8 raters per person), the paragraph leads with the coefficients for the scores collected and judges the
+.80 benchmark on them, because the declared-design coefficients then describe a mean over levels that no one
+received. In a simulation with 2 of 8 raters per person, the declared-design coefficients exceeded the
+population values by .22 to .25 (`validation/simulation_sparse_raters.R`).
+
+### Bootstrap with few raters
+
+`gt_ci()` now resamples a crossed random facet with 2 to 4 levels when it is named in `facets` (in the app:
+type PIR under Bootstrap in Advanced options). The automatic selection still uses facets with at least 5 levels.
+In simulation with 2 to 4 raters, the default interval (persons and items) covered Phi in .85 to .955 of data
+sets; resampling raters as well gave .95 to .97, with a conservative interval for E rho^2. The warning after
+the analysis now suggests this.
+
+### New validation
+
+- `validation/simulation_raters.R`: coverage of the intervals with 2, 3 or 4 raters.
+- `validation/simulation_sparse_raters.R`: Henderson's Method 1 and REML when raters are assigned.
+- `validation/programs/04_agreement_check.R`: ICC and weighted kappa against the psych package.
+- `validation/programs/output/phi_lambda/`: Phi(lambda) against GENOVA's DCUT option.
 
 ### Consistent function names
 

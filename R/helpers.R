@@ -72,7 +72,10 @@ gt_report <- function(title, fac, md, an, show_anova, show_g, lambda, opt_text, 
   out <- c(gt_report_design(fac, md, title), "")
   if (show_anova) out <- c(out, gt_report_anova(an), "")
   gs <- gt_gstudy(an, md)
-  if (show_g) out <- c(out, gt_report_gstudy(gs), "")
+  if (show_g) { out <- c(out, gt_report_gstudy(gs), "")
+    oc <- .gt_observed_coefs(an, md)
+    if (!is.null(oc)) out <- c(out, sprintf("Coefficients above are for the declared design. For the scores collected (harmonic means: %s): Coef_G relative = %.3f    Coef_G absolute = %.3f%s",
+      oc$levels, oc$gs$coef_rel, oc$gs$coef_abs, if (oc$sparse) "  <- report these: far fewer levels were observed than declared" else ""), "") }
   if (!is.null(lambda) && !is.na(lambda)) out <- c(out, gt_report_phi(gt_phi_lambda(gs, lambda)), "")
   if (nzchar(trimws(opt_text))) {
     tb <- gt_dstudy_table(an, md, .gt_parse_options(opt_text))
@@ -192,6 +195,19 @@ gt_default_ci_facets <- function(fac, md) {
   if (length(md$D) == 1 && md$D %in% f && length(f) >= 2) f else NULL
 }
 
+# Coefficients for the scores actually collected (harmonic-mean numbers of observed levels) when data are
+# incomplete. sparse = TRUE when some facet of generalization was observed, per object of measurement, at fewer
+# than 75% of its declared levels (for example 2 of 8 raters per person): the declared-design coefficients then
+# describe a mean over levels that no one received.
+.gt_observed_coefs <- function(an, md, threshold = 0.75) {
+  if (!isTRUE(an$unbalanced) || is.null(an$n_eff) || !length(md$D) || !length(md$I)) return(NULL)
+  fd <- an$fac_declared; ii <- match(md$I, fd$letter)
+  ratio <- an$n_eff[ii] / fd$n[ii]
+  go <- gt_gstudy(an, md, n_basis = "observed")
+  list(gs = go, ratio = setNames(ratio, md$I), sparse = any(ratio < threshold),
+       levels = paste(sprintf("%s = %.2f of %g", fd$name[ii], an$n_eff[ii], fd$n[ii]), collapse = ", "))
+}
+
 gt_warnings <- function(an, fac, md, ci = NULL) {
   w <- character(0); act <- which(an$active)
   neg <- names(an$srcs)[act][an$corr[act] < 0]
@@ -199,25 +215,27 @@ gt_warnings <- function(an, fac, md, ci = NULL) {
   if (!isTRUE(an$unbalanced)) {
     low <- names(an$srcs)[act][an$df[act] < 5 & an$df[act] > 0]
     if (length(low)) w <- c(w, sprintf("Few degrees of freedom for %s (< 5): these components, and the coefficients that depend on them, are imprecise.", paste(low, collapse = ", ")))
-  } else w <- c(w, sprintf("Unbalanced data: components were estimated by %s from %d of %d cells. Coefficients are for the planned numbers of levels (the design as declared).%s%s", if (identical(an$method, "REML")) "restricted maximum likelihood (REML; estimates kept at zero or above)" else "Henderson's Method 1", an$n_obs, an$n_cells,
-    if (!is.null(an$n_eff) && length(md$D) && length(md$I)) { go <- gt_gstudy(an, md, n_basis = "observed")
-      sprintf(" For the incomplete scores actually collected (harmonic-mean numbers of levels %s), the relative and absolute coefficients are %.3f and %.3f.",
-              paste(sprintf("%s = %.2f", fac$letter[match(md$I, fac$letter)], an$n_eff[match(md$I, fac$letter)]), collapse = ", "), go$coef_rel, go$coef_abs) } else "",
+  } else w <- c(w, sprintf("Unbalanced data: components were estimated by %s from %d of %d cells. Coefficients are given for the declared design and for the scores collected.%s%s", if (identical(an$method, "REML")) "restricted maximum likelihood (REML; estimates kept at zero or above)" else "Henderson's Method 1", an$n_obs, an$n_cells,
+    { oc <- .gt_observed_coefs(an, md)
+      if (is.null(oc)) "" else if (oc$sparse) sprintf(" Each level of %s was observed with far fewer levels than declared (harmonic means: %s). The coefficients for the declared design (relative %.3f, absolute %.3f) describe the mean over all declared levels, which no one received; report the coefficients for the scores collected: relative %.3f, absolute %.3f.",
+              paste(fac$name[match(md$D, fac$letter)], collapse = " x "), oc$levels, gt_gstudy(an, md)$coef_rel, gt_gstudy(an, md)$coef_abs, oc$gs$coef_rel, oc$gs$coef_abs)
+      else sprintf(" For the incomplete scores actually collected (harmonic means: %s), the relative and absolute coefficients are %.3f and %.3f.", oc$levels, oc$gs$coef_rel, oc$gs$coef_abs) },
     if (identical(an$method, "REML")) "" else " This estimator is slightly less efficient than REML."))
   if (!is.null(an$note)) w <- c(w, an$note)
   if (!is.null(ci) && fac$m > 1) {
     rs <- match(ci$facets, fac$letter); oth <- setdiff(which(is.infinite(fac$N)), rs)
-    can <- oth[lengths(fac$nest[oth]) == 0 & fac$n[oth] >= 5]
+    can <- oth[lengths(fac$nest[oth]) == 0 & fac$n[oth] >= 2]
     if (length(oth)) w <- c(w, paste0(sprintf("The bootstrap resampled only %s, so the sampling of %s is ignored and the interval, particularly for the absolute coefficient, is probably too narrow%s. ",
         paste(fac$name[rs], collapse = " and "), paste(fac$name[oth], collapse = " and "), if (length(rs) == 1) " (about 85% coverage in simulation)" else ""),
-      if (length(can)) sprintf("To include it, type %s under Bootstrap in Advanced options.", paste(c(ci$facets, fac$letter[can]), collapse = ""))
-      else "Facets with fewer than 5 levels or nested facets cannot be resampled."))
+      if (length(can)) paste0(sprintf("To include it, type %s under Bootstrap in Advanced options.", paste(c(ci$facets, fac$letter[can]), collapse = "")),
+        if (any(fac$n[can] < 5)) " With 2 to 4 levels, resampling them gave near-nominal coverage for the absolute coefficient and a conservative (too wide) interval for the relative one in simulation." else "")
+      else "Nested facets cannot be resampled yet."))
   }
   w
 }
 
 # Self-contained R script that reproduces the analysis (run from the GTLab folder).
-gt_script <- function(title, fac, md, an, lambda = NULL, opt_text = "", gfacets = character(0), means_sets = list(), ci_facets = NULL, version = if (exists("APP_VERSION")) APP_VERSION else "0.3.0") {
+gt_script <- function(title, fac, md, an, lambda = NULL, opt_text = "", gfacets = character(0), means_sets = list(), ci_facets = NULL, version = if (exists("APP_VERSION")) APP_VERSION else "0.4.0") {
   q <- function(x) paste0("c(", paste(sprintf('"%s"', gsub('"', "'", x)), collapse = ", "), ")")
   id <- fac$letter; for (i in seq_len(fac$m)) if (length(fac$nest[[i]])) id[i] <- paste0(fac$letter[i], ":", paste(fac$nest[[i]], collapse = ""))
   nn <- function(x) paste0("c(", paste(ifelse(is.infinite(x), "Inf", format(x, trim = TRUE)), collapse = ", "), ")")

@@ -1,0 +1,8 @@
+title=Real data: 57 papers, 2-4 of 20 reviewers each (sparse)
+design=Papers;P;57;INF|Reviewers;R;20;INF
+meas=P/R
+lambda=
+opt=R=2|R=3|R=4
+gfac=
+means=
+note=REAL data: reviewer scores (1-7) for conference papers, data.immer09 of the R package immer (Robitzsch & Steinfeld; GPL >= 2); source Kuhlisch et al. (2016), Metrika 79, 37-57. Tick 'Some scores are missing'.

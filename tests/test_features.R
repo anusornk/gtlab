@@ -55,4 +55,12 @@ newfun <- setdiff(pub, c(old, "ok", "rd", "runscript", "%||%"))   # test helpers
 ok(all(grepl("^gt_", newfun)), sprintf("every public function is named gt_*: %s", paste(newfun[!grepl("^gt_", newfun)], collapse = ", ")))
 w <- tryCatch(agreement(az, fz, mz, rater = "S"), warning = function(w) conditionMessage(w))
 ok(is.character(w) && grepl("gt_agreement", w), "old name agreement() still works and points to gt_agreement()")
+## Bootstrap: a crossed random rater facet with 2 levels can be resampled when named; the default skips it
+set.seed(21); yb <- array(rnorm(30 * 8 * 2), c(30, 8, 2)) + rnorm(30)
+fb <- gt_facets(c("P", "I", "R"), c("P", "I", "R"), c(30, 8, 2), rep(Inf, 3)); mb <- gt_parse_measurement("P/IR", fb)
+eb <- function(a) { g <- gt_gstudy(gt_analyze(fb, arr = a), mb); c(g$coef_rel, g$coef_abs) }
+cb <- gt_ci(eb, yb, fb, mb, B = 60, facets = c("P", "I", "R"))
+ok(!is.null(cb) && identical(cb$facets, c("P", "I", "R")), "bootstrap resamples a named 2-level rater facet")
+ok(!("R" %in% gt_default_ci_facets(fb, mb)), "default selection still skips facets with fewer than 5 levels")
+ok(any(grepl("With 2 to 4 levels", gt_warnings(gt_analyze(fb, arr = yb), fb, mb, gt_ci(eb, yb, fb, mb, B = 60, facets = c("P", "I"))))), "warning suggests resampling the 2-level rater facet")
 cat("\nAll feature tests passed.\n")
