@@ -26,7 +26,9 @@ ok(abs(an$rand[["P"]] - sp) < 0.15, sprintf("25%% missing: sigma2(p) = %.3f (tru
 ok(abs(an$rand[["PI"]] - se) < 0.10, sprintf("25%% missing: sigma2(pi,e) = %.3f (true %.2f)", an$rand[["PI"]], se))
 gs <- gt_gstudy(an, gt_parse_measurement("P/I", fac))
 ok(is.finite(gs$coef_rel) && gs$coef_rel > 0 && gs$coef_rel < 1, sprintf("G study runs on unbalanced data: Coef_G = %.3f", gs$coef_rel))
-ok(an$fac$n[2] > 8 && an$fac$n[2] < 12, sprintf("effective number of items (harmonic mean) = %.2f", an$fac$n[2]))
+ok(an$fac$n[2] == 12 && an$n_eff[2] > 8 && an$n_eff[2] < 12, sprintf("coefficients use the planned 12 items; harmonic-mean number observed = %.2f", an$n_eff[2]))
+go <- gt_gstudy(an, gt_parse_measurement("P/I", fac), n_basis = "observed")
+ok(go$coef_rel < gs$coef_rel, sprintf("observed-score coefficient (harmonic-mean n) %.3f < planned %.3f", go$coef_rel, gs$coef_rel))
 ds <- gt_dstudy(an, gt_parse_measurement("P/I", fac), c(P = np, I = 20), c(Inf, Inf))
 ok(is.list(ds) || is.data.frame(ds) || !is.null(ds), "D study runs on unbalanced data")
 
@@ -37,10 +39,10 @@ ok(grepl("every facet is random", r), "fixed facet + missing scores -> clear err
 
 ## D. Readers
 fac3 <- gt_facets(c("P", "I"), c("P", "I"), c(3, 2), inf(2))
-ok(is.na(read_scores(c("P,I,score", "1,1,5", "1,2,", "2,1,4", "2,2,3", "3,1,2", "3,2,6"), fac3, allow_missing = TRUE)[1, 2]), "long CSV with blank score read when allowed")
-e <- tryCatch(read_scores(c("P,I,score", "1,1,5", "1,2,", "2,1,4", "2,2,3", "3,1,2", "3,2,6"), fac3), error = function(e) "err")
+ok(is.na(gt_read_scores(c("P,I,score", "1,1,5", "1,2,", "2,1,4", "2,2,3", "3,1,2", "3,2,6"), fac3, allow_missing = TRUE)[1, 2]), "long CSV with blank score read when allowed")
+e <- tryCatch(gt_read_scores(c("P,I,score", "1,1,5", "1,2,", "2,1,4", "2,2,3", "3,1,2", "3,2,6"), fac3), error = function(e) "err")
 ok(identical(e, "err"), "blank score refused by default")
-ok(is.na(read_scores("NA 3 4 5 1 2", fac3, allow_missing = TRUE)[1, 1]), "vector with NA read when allowed")
+ok(is.na(gt_read_scores("NA 3 4 5 1 2", fac3, allow_missing = TRUE)[1, 1]), "vector with NA read when allowed")
 ## E. Multi-facet bootstrap
 set.seed(3); yy <- outer(rnorm(30), rep(1, 8)) + matrix(rnorm(240), 30)
 f2 <- gt_facets(c("P", "I"), c("P", "I"), c(30, 8), c(Inf, Inf)); m2 <- gt_parse_measurement("P/I", f2)
@@ -53,7 +55,7 @@ c3 <- gt_ci(fn2, yy, f2, m2, B = 100, facets = c("P", "I"))
 ok(!is.null(c3), "bootstrap works with missing scores (estimator inside the loop)")
 ## F. REML
 simarr <- function(fac, sd) {   # every component clearly positive
-  arr <- array(0, fac$n); srcs <- gt_sources(fac)
+  arr <- array(0, fac$n); srcs <- .gt_sources(fac)
   for (k in seq_along(srcs)) { K <- match(srcs[[k]]$K, fac$letter); e <- array(rnorm(prod(fac$n[K]), 0, sd), fac$n[K])
     idx <- as.matrix(expand.grid(lapply(fac$n, seq_len))); arr[idx] <- arr[idx] + e[idx[, K, drop = FALSE]] }
   arr }
@@ -72,7 +74,7 @@ src <- readLines("validation/simulation_extended.R"); i <- grep("reml <- functio
 np <- 40; ni <- 8; eval(parse(text = src[i:j])); ref <- reml(y, pmax(h$rand, .1))
 ok(max(abs(ref - r$rand)) < 1e-3, sprintf("REML agrees with direct likelihood maximisation (max diff %.1e)", max(abs(ref - r$rand))))
 ## G. REML robustness
-ll_dense <- function(fac, arr) { ok <- !is.na(arr); obs <- which(ok, arr.ind = TRUE); y <- arr[ok]; N <- length(y); srcs <- gt_sources(fac)
+ll_dense <- function(fac, arr) { ok <- !is.na(arr); obs <- which(ok, arr.ind = TRUE); y <- arr[ok]; N <- length(y); srcs <- .gt_sources(fac)
   Ks <- lapply(srcs, function(s) { f <- interaction(as.data.frame(obs[, match(s$K, fac$letter), drop = FALSE]), drop = TRUE); tcrossprod(model.matrix(~ f - 1)) })
   function(th) { V <- Reduce(`+`, Map(`*`, th, Ks)); ch <- chol(V); Vi <- chol2inv(ch); s1 <- sum(Vi); r <- y - sum(Vi %*% y) / s1; -sum(log(diag(ch))) - .5 * log(s1) - .5 * sum(r * (Vi %*% r)) } }
 if (file.exists("tests/reml_sparse_case.rds")) {

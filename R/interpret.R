@@ -1,41 +1,41 @@
 # =============================================================================
 # interpret.R -- APA 7 style write-up of a G study
-#   apa_facts()     : the numbers, as plain text (what any write-up may use)
-#   apa_results()   : a deterministic APA 7 Results paragraph (offline, reproducible)
-#   grok_interpret(): optional rewording by an xAI Grok model (user's own API key;
+#   gt_apa_facts()     : the numbers, as plain text (what any write-up may use)
+#   gt_apa_results()   : a deterministic APA 7 Results paragraph (offline, reproducible)
+#   gt_grok_interpret(): optional rewording by an xAI Grok model (user's own API key;
 #                     only the aggregate facts are sent, never the scores)
-#   check_numbers() : flags numbers in a generated text that are not in the facts
+#   gt_check_numbers() : flags numbers in a generated text that are not in the facts
 # =============================================================================
 
-.apa_r <- function(x, d = 2) {          # statistics bounded by 1: no leading zero (APA 7, 6.36)
+.gt_apa_r <- function(x, d = 2) {          # statistics bounded by 1: no leading zero (APA 7, 6.36)
   s <- formatC(x, format = "f", digits = d); sub("^(-?)0\\.", "\\1.", s)
 }
-.apa_v <- function(x, d = 3) formatC(x, format = "f", digits = d)
-.src_name <- function(src, fac) {
+.gt_apa_v <- function(x, d = 3) formatC(x, format = "f", digits = d)
+.gt_src_name <- function(src, fac) {
   a <- strsplit(sub(":.*", "", src), "")[[1]]; b <- if (grepl(":", src)) strsplit(sub(".*:", "", src), "")[[1]] else character(0)
   nm <- function(l) fac$name[match(l, fac$letter)]
   out <- paste(nm(a), collapse = " × ")
   if (length(b)) out <- paste0(out, " within ", paste(nm(b), collapse = " × "))
   out
 }
-.status <- function(fac, i) if (is.infinite(fac$N[i])) "random" else if (fac$N[i] == fac$n[i]) "fixed" else sprintf("finite, %g of %g levels", fac$n[i], fac$N[i])
+.gt_status <- function(fac, i) if (is.infinite(fac$N[i])) "random" else if (fac$N[i] == fac$n[i]) "fixed" else sprintf("finite, %g of %g levels", fac$n[i], fac$N[i])
 
-apa_design_phrase <- function(fac) {
+.gt_apa_design_phrase <- function(fac) {
   parts <- vapply(seq_len(fac$m), function(i) {
     nest <- fac$nest[[i]]
     sprintf("%s (%g levels%s, %s)", fac$name[i], fac$n[i],
-            if (length(nest)) paste0(" within each level of ", paste(fac$name[match(nest, fac$letter)], collapse = " \u00d7 ")) else "", .status(fac, i))
+            if (length(nest)) paste0(" within each level of ", paste(fac$name[match(nest, fac$letter)], collapse = " \u00d7 ")) else "", .gt_status(fac, i))
   }, "")
   paste(parts, collapse = ", ")
 }
 
-apa_estimator <- function(an) {
+.gt_apa_estimator <- function(an) {
   if (!isTRUE(an$unbalanced)) "the analysis of variance method (equating mean squares to their expectations)"
   else if (identical(an$method, "REML")) "restricted maximum likelihood (REML)"
   else "Henderson's (1953) Method 1"
 }
 
-apa_facts <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL, warn = character(0)) {
+gt_apa_facts <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL, warn = character(0)) {
   act <- which(an$active); v <- pmax(0, an$corr[act]); tot <- sum(v)
   srcs <- names(an$srcs)[act]
   fn <- if (isTRUE(an$unbalanced)) an$fac_declared else fac
@@ -45,48 +45,48 @@ apa_facts <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL, warn = 
          sprintf("Design type: %s.", if (nested) "partly nested (at least one facet is nested; do NOT call it fully crossed)" else "fully crossed"),
          "Design facets (name, label, levels, status):",
          paste0("- ", vapply(seq_len(fn$m), function(i) sprintf("%s (%s): %g levels%s, %s", fn$name[i], fn$letter[i], fn$n[i],
-           if (length(fn$nest[[i]])) paste0(" nested in ", paste(fn$nest[[i]], collapse = "")) else "", .status(fn, i)), "")),
+           if (length(fn$nest[[i]])) paste0(" nested in ", paste(fn$nest[[i]], collapse = "")) else "", .gt_status(fn, i)), "")),
          sprintf("Object(s) of measurement: %s. Facets of generalization: %s.", paste(fac$name[match(md$D, fac$letter)], collapse = ", "),
                  if (length(md$I)) paste(fac$name[match(md$I, fac$letter)], collapse = ", ") else "none"),
-         sprintf("Estimator: %s.%s", apa_estimator(an), if (isTRUE(an$unbalanced)) sprintf(" Observed scores: %d of %d.", an$n_obs, an$n_cells) else sprintf(" Scores: %d.", prod(fac$n))),
+         sprintf("Estimator: %s.%s", .gt_apa_estimator(an), if (isTRUE(an$unbalanced)) sprintf(" Observed scores: %d of %d.", an$n_obs, an$n_cells) else sprintf(" Scores: %d.", prod(fac$n))),
          "Variance components (estimate; percent of the total of non-negative components):",
-         paste0("- ", vapply(seq_along(act), function(k) sprintf("%s [%s]: %s; %.1f%%", .src_name(srcs[k], fac), srcs[k], .apa_v(an$corr[act[k]]), if (tot > 0) 100 * v[k] / tot else 0), "")),
-         sprintf("Universe-score variance = %s; relative error variance = %s; absolute error variance = %s.", .apa_v(gs$var_true), .apa_v(gs$var_rel), .apa_v(gs$var_abs)),
-         sprintf("Generalizability coefficient (relative, E rho^2) = %s; dependability coefficient (absolute, Phi) = %s.", .apa_r(gs$coef_rel), .apa_r(gs$coef_abs)))
+         paste0("- ", vapply(seq_along(act), function(k) sprintf("%s [%s]: %s; %.1f%%", .gt_src_name(srcs[k], fac), srcs[k], .gt_apa_v(an$corr[act[k]]), if (tot > 0) 100 * v[k] / tot else 0), "")),
+         sprintf("Universe-score variance = %s; relative error variance = %s; absolute error variance = %s.", .gt_apa_v(gs$var_true), .gt_apa_v(gs$var_rel), .gt_apa_v(gs$var_abs)),
+         sprintf("Generalizability coefficient (relative, E rho^2) = %s; dependability coefficient (absolute, Phi) = %s.", .gt_apa_r(gs$coef_rel), .gt_apa_r(gs$coef_abs)))
   if (!is.null(ci)) L <- c(L, sprintf("95%% bootstrap percentile intervals (%d resamples of %s): relative [%s, %s]; absolute [%s, %s].",
-       ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " and "), .apa_r(ci$q[1, 1]), .apa_r(ci$q[2, 1]), .apa_r(ci$q[1, 2]), .apa_r(ci$q[2, 2])))
-  if (!is.null(phi)) L <- c(L, sprintf("Phi(lambda) for cut score %s = %s.", format(phi$lambda), .apa_r(phi$value)))
+       ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " and "), .gt_apa_r(ci$q[1, 1]), .gt_apa_r(ci$q[2, 1]), .gt_apa_r(ci$q[1, 2]), .gt_apa_r(ci$q[2, 2])))
+  if (!is.null(phi)) L <- c(L, sprintf("Phi(lambda) for cut score %s = %s.", format(phi$lambda), .gt_apa_r(phi$value)))
   if (!is.null(ag)) L <- c(L, sprintf("Agreement between %s (%d): mean inter-rater correlation = %s; ICC(2,1) = %s; ICC(2,k) = %s%s.",
-       ag$rater, ag$k, .apa_r(ag$mean_r), .apa_r(ag$icc[[1]]), .apa_r(ag$icc[[2]]), if (!is.null(ag$kappa)) paste0("; quadratic weighted kappa = ", .apa_r(ag$kappa)) else ""))
+       ag$rater, ag$k, .gt_apa_r(ag$mean_r), .gt_apa_r(ag$icc[[1]]), .gt_apa_r(ag$icc[[2]]), if (!is.null(ag$kappa)) paste0("; quadratic weighted kappa = ", .gt_apa_r(ag$kappa)) else ""))
   if (length(warn)) L <- c(L, "Cautions:", paste0("- ", warn))
   paste(L, collapse = "\n")
 }
 
-apa_results <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL) {
+gt_apa_results <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL) {
   if (is.na(gs$coef_rel)) return("Reliability coefficients are not defined because no object of measurement was chosen.")
   fn <- if (isTRUE(an$unbalanced)) an$fac_declared else fac
   act <- which(an$active); v <- pmax(0, an$corr[act]); tot <- sum(v); srcs <- names(an$srcs)[act]
   D <- paste(fac$name[match(md$D, fac$letter)], collapse = " × ")
-  st <- vapply(seq_len(fn$m), function(i) sprintf("%s %s", tolower(.status(fn, i)), fn$name[i]), "")
+  st <- vapply(seq_len(fn$m), function(i) sprintf("%s %s", tolower(.gt_status(fn, i)), fn$name[i]), "")
   s1 <- sprintf("A generalizability study was conducted with %s as the object of measurement and %s as facet%s of the measurement procedure. The design comprised %s. Variance components were estimated by %s%s.",
     D, if (length(md$I)) paste(fac$name[match(md$I, fac$letter)], collapse = " and ") else "no facet", if (length(md$I) > 1) "s" else "",
-    apa_design_phrase(fn), apa_estimator(an),
+    .gt_apa_design_phrase(fn), .gt_apa_estimator(an),
     if (isTRUE(an$unbalanced)) sprintf(" from the %d observed scores (%d of %d cells were empty)", an$n_obs, an$n_cells - an$n_obs, an$n_cells) else "")
   iu <- which(vapply(an$srcs[act], function(s) all(s$K %in% md$D), TRUE))
   ord <- order(-v); rest <- setdiff(ord, iu); top <- rest[seq_len(min(2, length(rest)))]; top <- top[v[top] > 0]
-  s2 <- sprintf(" Universe-score variance for %s was %s, %.1f%% of the total variance.", D, .apa_v(gs$var_true), if (tot > 0) 100 * gs$var_true / tot else 0)
+  s2 <- sprintf(" Universe-score variance for %s was %s, %.1f%% of the total variance.", D, .gt_apa_v(gs$var_true), if (tot > 0) 100 * gs$var_true / tot else 0)
   if (length(top) && tot > 0) s2 <- paste0(s2, sprintf(" The largest other component%s %s.", if (length(top) > 1) "s were" else " was",
-      paste(vapply(top, function(k) if (k == length(act)) sprintf("the residual (%s, confounded with random error; %.1f%%)", .src_name(srcs[k], fac), 100 * v[k] / tot) else sprintf("%s (%.1f%%)", .src_name(srcs[k], fac), 100 * v[k] / tot), ""), collapse = " and ")))
+      paste(vapply(top, function(k) if (k == length(act)) sprintf("the residual (%s, confounded with random error; %.1f%%)", .gt_src_name(srcs[k], fac), 100 * v[k] / tot) else sprintf("%s (%.1f%%)", .gt_src_name(srcs[k], fac), 100 * v[k] / tot), ""), collapse = " and ")))
   neg <- srcs[an$corr[act] < 0]
   if (length(neg)) s2 <- paste0(s2, sprintf(" The negative estimate%s for %s %s set to zero when error variances were formed.",
-      if (length(neg) > 1) "s" else "", paste(vapply(neg, .src_name, "", fac = fac), collapse = " and "), if (length(neg) > 1) "were" else "was"))
-  cit <- function(j) if (is.null(ci)) "" else sprintf(", 95%% CI [%s, %s],", .apa_r(ci$q[1, j]), .apa_r(ci$q[2, j]))
+      if (length(neg) > 1) "s" else "", paste(vapply(neg, .gt_src_name, "", fac = fac), collapse = " and "), if (length(neg) > 1) "were" else "was"))
+  cit <- function(j) if (is.null(ci)) "" else sprintf(", 95%% CI [%s, %s],", .gt_apa_r(ci$q[1, j]), .gt_apa_r(ci$q[2, j]))
   meets <- c(gs$coef_rel, gs$coef_abs) >= .80
   bench <- if (all(meets)) "Both coefficients met the conventional .80 benchmark." else if (!any(meets)) "Both coefficients fell below the conventional .80 benchmark."
     else if (meets[1]) "The generalizability coefficient met the conventional .80 benchmark, whereas the dependability coefficient did not."
     else "The dependability coefficient met the conventional .80 benchmark, whereas the generalizability coefficient did not."
   s3 <- sprintf(" The generalizability coefficient was E\u03c1\u00b2 = %s%s and the dependability coefficient was \u03a6 = %s%s. %s",
-    .apa_r(gs$coef_rel), sub(",$", "", cit(1)), .apa_r(gs$coef_abs), sub(",$", "", cit(2)), bench)
+    .gt_apa_r(gs$coef_rel), sub(",$", "", cit(1)), .gt_apa_r(gs$coef_abs), sub(",$", "", cit(2)), bench)
   s3 <- sub("(CI \\[[^]]*\\]) and the dependability", "\\1, and the dependability", s3)
   if (!is.null(ci)) {
     s3 <- paste0(s3, sprintf(" The intervals are bootstrap percentile intervals from %d resamples of %s", ci$B, paste(fac$name[match(ci$facets, fac$letter)], collapse = " and ")))
@@ -98,9 +98,9 @@ apa_results <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL) {
   if (length(low)) s3 <- paste0(s3, sprintf(" With only %s, the estimates involving %s are imprecise.",
       paste(vapply(low, function(l) sprintf("%g levels of %s", fn$n[match(l, fn$letter)], fn$name[match(l, fn$letter)]), ""), collapse = " and "),
       paste(fac$name[match(low, fac$letter)], collapse = " and ")))
-  s4 <- if (!is.null(phi)) sprintf(" For a cut score of %s, Φ(λ) = %s.", format(phi$lambda), .apa_r(phi$value)) else ""
+  s4 <- if (!is.null(phi)) sprintf(" For a cut score of %s, Φ(λ) = %s.", format(phi$lambda), .gt_apa_r(phi$value)) else ""
   s5 <- if (!is.null(ag)) sprintf(" Across the %d %s, the mean inter-rater correlation was %s, ICC(2,1) = %s, and ICC(2,%d) = %s%s.",
-    ag$k, ag$rater, .apa_r(ag$mean_r), .apa_r(ag$icc[[1]]), ag$k, .apa_r(ag$icc[[2]]), if (!is.null(ag$kappa)) sprintf("; quadratic weighted κ = %s", .apa_r(ag$kappa)) else "") else ""
+    ag$k, ag$rater, .gt_apa_r(ag$mean_r), .gt_apa_r(ag$icc[[1]]), ag$k, .gt_apa_r(ag$icc[[2]]), if (!is.null(ag$kappa)) sprintf("; quadratic weighted κ = %s", .gt_apa_r(ag$kappa)) else "") else ""
   paste0(s1, s2, s3, s4, s5)
 }
 
@@ -108,7 +108,7 @@ apa_results <- function(fac, md, an, gs, ci = NULL, phi = NULL, ag = NULL) {
 GROK_URL <- "https://api.x.ai/v1/chat/completions"
 GROK_MODEL <- "grok-4.7"
 
-grok_prompt <- function(facts, language = c("English", "Thai")) {
+.gt_llm_prompt <- function(facts, language = c("English", "Thai")) {
   language <- match.arg(language)
   sys <- paste("You are an expert in generalizability theory and APA 7 reporting.",
     "Write the Results paragraph(s) of a journal article from the facts provided, following APA Publication Manual (7th ed.) style:",
@@ -123,7 +123,7 @@ grok_prompt <- function(facts, language = c("English", "Thai")) {
   list(list(role = "system", content = sys), list(role = "user", content = paste("Facts:\n", facts)))
 }
 
-grok_post <- function(body_json, key, url = GROK_URL, timeout = 120) {
+.gt_llm_post <- function(body_json, key, url = GROK_URL, timeout = 120) {
   if (requireNamespace("curl", quietly = TRUE)) {
     h <- curl::new_handle(); curl::handle_setopt(h, postfields = body_json, timeout = timeout)
     curl::handle_setheaders(h, "Content-Type" = "application/json", "Authorization" = paste("Bearer", key))
@@ -145,14 +145,14 @@ LLM_PROVIDERS <- list(
               extra = list(max_completion_tokens = 2048, reasoning_effort = "medium")),
   grok = list(label = "Grok (xAI; your own API key)", url = GROK_URL, model = GROK_MODEL, env = "XAI_API_KEY"))
 
-llm_interpret <- function(facts, provider = "groq", key = NULL, model = NULL, language = "English", post = NULL) {
+gt_llm_interpret <- function(facts, provider = "groq", key = NULL, model = NULL, language = "English", post = NULL) {
   pv <- LLM_PROVIDERS[[provider]]; if (is.null(pv)) stop("Unknown AI provider: ", provider)
   if (is.null(key) || !nzchar(key)) key <- Sys.getenv(pv$env)
   if (!nzchar(key)) stop(sprintf("No API key for %s. Enter it in the box or set the environment variable %s.", sub(" \\(.*", "", pv$label), pv$env))
   model <- if (is.null(model) || !nzchar(model)) pv$model else model
-  if (is.null(post)) post <- function(b, k) grok_post(b, k, url = pv$url)
+  if (is.null(post)) post <- function(b, k) .gt_llm_post(b, k, url = pv$url)
   extra <- if (grepl("gpt-oss", model)) pv$extra else pv$extra["max_completion_tokens"]
-  body <- jsonlite::toJSON(c(list(model = model, messages = grok_prompt(facts, language), temperature = 0.2, stream = FALSE), extra), auto_unbox = TRUE)
+  body <- jsonlite::toJSON(c(list(model = model, messages = .gt_llm_prompt(facts, language), temperature = 0.2, stream = FALSE), extra), auto_unbox = TRUE)
   r <- post(as.character(body), key)
   js <- tryCatch(jsonlite::fromJSON(r$text, simplifyVector = FALSE), error = function(e) NULL)
   if (is.null(r$status) || is.na(r$status) || r$status >= 300 || is.null(js$choices)) {
@@ -165,18 +165,18 @@ llm_interpret <- function(facts, provider = "groq", key = NULL, model = NULL, la
   if (is.null(txt) || !nzchar(trimws(txt))) stop("The model returned no text; try again or choose another model.")
   structure(txt, model = model)
 }
-grok_interpret <- function(facts, key = Sys.getenv("XAI_API_KEY"), model = GROK_MODEL, language = "English", post = grok_post)
-  as.character(llm_interpret(facts, "grok", key, model, language, post = function(b, k) post(b, k)))
+gt_grok_interpret <- function(facts, key = Sys.getenv("XAI_API_KEY"), model = GROK_MODEL, language = "English", post = .gt_llm_post)
+  as.character(gt_llm_interpret(facts, "grok", key, model, language, post = function(b, k) post(b, k)))
 
 # Simple checks of wording that a model may get wrong (object of measurement, crossed vs nested).
-tidy_ai_text <- function(text) {   # typography only: no number or word is changed
+gt_tidy_ai_text <- function(text) {   # typography only: no number or word is changed
   text <- gsub("([0-9]) %", "\\1%", text, perl = TRUE)
   text <- gsub("E \u03c1\u00b2", "E\u03c1\u00b2", text, fixed = TRUE)
   text <- gsub("\u2013(0\\.0+)\\b", "\\1", text, perl = TRUE)          # "-0.00" -> "0.00"
   text
 }
 
-check_statements <- function(text, fac, md) {
+gt_check_statements <- function(text, fac, md) {
   out <- character(0); obj <- fac$name[match(md$D, fac$letter)]
   lz <- regmatches(text, gregexpr("variance[^.;]{0,40}?(was|=|of)\\s*\\.[0-9]+", text, ignore.case = TRUE))[[1]]
   if (length(lz)) out <- c(out, sprintf("A variance is written without its leading zero (APA keeps it for values that can exceed 1): %s", paste(unique(lz), collapse = "; ")))
@@ -192,7 +192,7 @@ check_statements <- function(text, fac, md) {
 
 # Numbers in `text` that cannot be matched to a number in `facts` (allowing the
 # usual rounding and the APA leading-zero rule). Returns them as character.
-check_numbers <- function(text, facts) {
+gt_check_numbers <- function(text, facts) {
   num <- function(s) { x <- regmatches(s, gregexpr("(?<![A-Za-z0-9_])[-−]?\\d*\\.?\\d+", s, perl = TRUE))[[1]]
     suppressWarnings(as.numeric(gsub("−", "-", x))) }
   f <- num(facts); f <- f[!is.na(f)]; t <- unique(num(text)); t <- t[!is.na(t)]
@@ -204,7 +204,7 @@ check_numbers <- function(text, facts) {
 # ---- optional: GTLab's own service on Cloudflare Workers AI ----------------------
 GTLAB_AI_URL <- "https://gtlab-ai.stoupsychometrics.com/interpret"
 
-http_post_json <- function(url, body_json, headers, timeout = 120) {   # headers: named character vector
+.gt_http_post_json <- function(url, body_json, headers, timeout = 120) {   # headers: named character vector
   if (requireNamespace("curl", quietly = TRUE)) {
     h <- curl::new_handle(); curl::handle_setopt(h, postfields = body_json, timeout = timeout)
     do.call(curl::handle_setheaders, c(list(h), as.list(c("Content-Type" = "application/json", headers))))
@@ -218,8 +218,8 @@ http_post_json <- function(url, body_json, headers, timeout = 120) {   # headers
   n <- length(out); list(status = suppressWarnings(as.integer(out[n])), text = paste(out[-n], collapse = "\n"))
 }
 
-worker_interpret <- function(facts, key = Sys.getenv("GTLAB_AI_KEY"), url = Sys.getenv("GTLAB_AI_URL", GTLAB_AI_URL), language = "English",
-                             post = function(b, k) http_post_json(url, b, c("X-GTLab-Key" = k))) {
+gt_worker_interpret <- function(facts, key = Sys.getenv("GTLAB_AI_KEY"), url = Sys.getenv("GTLAB_AI_URL", GTLAB_AI_URL), language = "English",
+                             post = function(b, k) .gt_http_post_json(url, b, c("X-GTLab-Key" = k))) {
   if (!nzchar(key)) stop("No access key for the GTLab server. Enter it in the box or set GTLAB_AI_KEY.")
   r <- post(as.character(jsonlite::toJSON(list(facts = facts, language = language), auto_unbox = TRUE)), key)
   js <- tryCatch(jsonlite::fromJSON(r$text, simplifyVector = FALSE), error = function(e) NULL)
@@ -228,3 +228,13 @@ worker_interpret <- function(facts, key = Sys.getenv("GTLAB_AI_KEY"), url = Sys.
   structure(js$text, model = js$model %||% "Workers AI")
 }
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
+
+# Deprecated names (before 0.4.0)
+apa_results <- function(...) .gt_deprecated("apa_results", "gt_apa_results", ...)
+apa_facts <- function(...) .gt_deprecated("apa_facts", "gt_apa_facts", ...)
+llm_interpret <- function(...) .gt_deprecated("llm_interpret", "gt_llm_interpret", ...)
+check_numbers <- function(...) .gt_deprecated("check_numbers", "gt_check_numbers", ...)
+check_statements <- function(...) .gt_deprecated("check_statements", "gt_check_statements", ...)
+worker_interpret <- function(...) .gt_deprecated("worker_interpret", "gt_worker_interpret", ...)
+grok_interpret <- function(...) .gt_deprecated("grok_interpret", "gt_grok_interpret", ...)
+tidy_ai_text <- function(...) .gt_deprecated("tidy_ai_text", "gt_tidy_ai_text", ...)

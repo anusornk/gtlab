@@ -1,6 +1,6 @@
 # Agreement between raters (or any crossed facet with >= 2 levels used as "rater") + bootstrap CI for Coef_G
 
-ag_pick_rater <- function(fac, md) {
+.gt_pick_rater <- function(fac, md) {
   cand <- which(fac$letter %in% md$I & fac$n >= 2 & lengths(fac$nest) == 0)
   if (!length(cand)) return(NULL)
   # only facets that are clearly raters/judges/methods (a "Tasks" or "Items" facet is not a rater)
@@ -8,7 +8,7 @@ ag_pick_rater <- function(fac, md) {
   if (length(pref)) pref[1] else NULL
 }
 
-ag_icc <- function(M) {            # M: n objects x k raters (Shrout & Fleiss, 1979)
+.gt_icc <- function(M) {            # M: n objects x k raters (Shrout & Fleiss, 1979)
   n <- nrow(M); k <- ncol(M); g <- mean(M)
   SSR <- k * sum((rowMeans(M) - g)^2); SSC <- n * sum((colMeans(M) - g)^2)
   SSE <- sum((M - g)^2) - SSR - SSC
@@ -19,16 +19,22 @@ ag_icc <- function(M) {            # M: n objects x k raters (Shrout & Fleiss, 1
     `ICC(3,k) consistency, mean of raters`         = (MSR - MSE) / MSR)
 }
 
-ag_wkappa <- function(a, b, cats) {
+.gt_wkappa <- function(a, b, cats) {
   K <- length(cats); ia <- match(a, cats); ib <- match(b, cats)
   O <- table(factor(ia, 1:K), factor(ib, 1:K)); E <- outer(rowSums(O), colSums(O)) / sum(O)
   W <- outer(1:K, 1:K, function(i, j) (i - j)^2 / max(1, (K - 1))^2)
   1 - sum(W * O) / sum(W * E)
 }
 
-agreement <- function(arr, fac, md) {
+# rater: letter of the facet whose levels are compared (e.g. "R"). Left NULL, a crossed facet of
+# generalization whose name looks like a rater (rater, judge, scorer, ...) is used if there is one.
+gt_agreement <- function(arr, fac, md, rater = NULL) {
   if (anyNA(arr)) return(NULL)   # agreement statistics need complete data
-  r <- ag_pick_rater(fac, md); if (is.null(r)) return(NULL)
+  r <- if (is.null(rater)) .gt_pick_rater(fac, md) else {
+    r <- match(rater, fac$letter)
+    if (is.na(r) || length(fac$nest[[r]]) || fac$n[r] < 2) stop("rater must be the letter of a crossed facet with at least 2 levels.")
+    r }
+  if (is.null(r)) return(NULL)
   dD <- match(md$D, fac$letter); k <- fac$n[r]
   agg <- apply(arr, c(dD, r), mean)
   M <- matrix(agg, nrow = prod(fac$n[dD]), ncol = k)
@@ -39,7 +45,7 @@ agreement <- function(arr, fac, md) {
   tol <- function(t) mean(vapply(seq_len(nrow(pairs)), function(i) mean(abs(flat[, pairs[i, 1]] - flat[, pairs[i, 2]]) <= t + 1e-9), 0))
   cats <- sort(unique(as.vector(arr)))
   is_cat <- all(abs(cats - round(cats)) < 1e-9) && length(cats) <= 10 && length(cats) >= 2
-  kap <- if (is_cat) mean(vapply(seq_len(nrow(pairs)), function(i) ag_wkappa(flat[, pairs[i, 1]], flat[, pairs[i, 2]], cats), 0))
+  kap <- if (is_cat) mean(vapply(seq_len(nrow(pairs)), function(i) .gt_wkappa(flat[, pairs[i, 1]], flat[, pairs[i, 2]], cats), 0))
   o <- which(fac$letter %in% md$I & seq_along(fac$n) != r & fac$n >= 2 & lengths(fac$nest) == 0)[1]
   by_o <- NULL
   if (!is.na(o)) {
@@ -52,10 +58,10 @@ agreement <- function(arr, fac, md) {
   }
   list(rater = fac$name[r], k = k, objects = paste(fac$name[dD], collapse = " x "), n_obj = nrow(M),
        means = setNames(colMeans(flat), lev), cor = pc, mean_r = mean(pc[upper.tri(pc)]),
-       icc = ag_icc(M), exact = tol(0), within1 = tol(1), kappa = kap, by_other = by_o, other = if (!is.na(o)) fac$name[o])
+       icc = .gt_icc(M), exact = tol(0), within1 = tol(1), kappa = kap, by_other = by_o, other = if (!is.na(o)) fac$name[o])
 }
 
-agreement_text <- function(ag) {
+gt_report_agreement <- function(ag) {
   if (is.null(ag)) return("")
   f3 <- function(x) formatC(x, format = "f", digits = 3)
   out <- c("", "Agreement between levels of a facet", "====================================",
@@ -96,3 +102,7 @@ gt_ci <- function(an_fun, arr, fac, md, B = 500, seed = 1, facets = NULL) {
   q <- apply(bt, 2, stats::quantile, c(.025, .975)); colnames(q) <- c("relative", "absolute")
   list(q = q, B = nrow(bt), facets = fl, draws = bt)
 }
+
+# Deprecated names (before 0.4.0)
+agreement <- function(...) .gt_deprecated("agreement", "gt_agreement", ...)
+agreement_text <- function(...) .gt_deprecated("agreement_text", "gt_report_agreement", ...)

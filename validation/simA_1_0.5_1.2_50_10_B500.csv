@@ -1,0 +1,2 @@
+"sp","si","se","np","ni","R","B","true_rel","true_abs","mean_est_rel","mean_est_abs","cov_rel_persons","cov_rel_both","cov_rel_basic","cov_abs_persons","cov_abs_both","cov_abs_basic","w_rel_persons","w_rel_both","w_abs_persons","w_abs_both"
+1,0.5,1.2,50,10,300,500,0.892857142857143,0.854700854700855,0.888652932555154,0.849067064381099,0.93,0.96,0.95,0.903333333333333,0.953333333333333,0.933333333333333,0.0968774562474307,0.0978208390227956,0.124412475756955,0.13749278257166

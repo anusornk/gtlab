@@ -42,7 +42,7 @@ gt_facets <- function(name, id, n, N) {
 }
 
 # Enumerate every source of variance (effect) of the design.
-gt_sources <- function(fac) {
+.gt_sources <- function(fac) {
   m <- fac$m; L <- fac$letter; out <- list()
   for (mask in seq_len(2^m - 1)) {
     inK <- bitwAnd(mask, 2^(0:(m - 1))) > 0
@@ -61,7 +61,7 @@ gt_sources <- function(fac) {
   out[ord]
 }
 
-gt_norm_name <- function(x) {  # "RC", "CR", "PR:T" -> canonical form
+.gt_norm_name <- function(x) {  # "RC", "CR", "PR:T" -> canonical form
   vapply(strsplit(gsub("\\s", "", x), ":", fixed = TRUE), function(p) {
     a <- paste(sort(strsplit(p[1], "")[[1]]), collapse = "")
     b <- if (length(p) > 1) paste(sort(strsplit(paste(p[-1], collapse = ""), "")[[1]]), collapse = "") else ""
@@ -71,7 +71,7 @@ gt_norm_name <- function(x) {  # "RC", "CR", "PR:T" -> canonical form
 
 # ---- 2. ANOVA ---------------------------------------------------------------
 
-gt_ss_raw <- function(fac, srcs, arr) {
+.gt_ss_raw <- function(fac, srcs, arr) {
   n <- fac$n; Ntot <- prod(n)
   Tf <- function(idx) {
     if (!length(idx)) return(sum(arr)^2 / Ntot)
@@ -95,7 +95,7 @@ gt_ss_raw <- function(fac, srcs, arr) {
 # finite = TRUE  : Cornfield-Tukey weights (1 - n/N) for facets in beta not in
 #                  alpha; the highest-order term (the residual) always enters
 #                  with weight 1.
-gt_ems <- function(fac, srcs, finite) {
+.gt_ems <- function(fac, srcs, finite) {
   m <- fac$m; ns <- length(srcs); Ntot <- prod(fac$n)
   C <- matrix(0, ns, ns)
   for (a in seq_len(ns)) for (b in seq_len(ns)) {
@@ -111,18 +111,18 @@ gt_ems <- function(fac, srcs, finite) {
   C
 }
 
-gt_solve <- function(C, v, active) {
+.gt_solve <- function(C, v, active) {
   x <- numeric(nrow(C)); idx <- which(active)
   if (length(idx)) x[idx] <- solve(C[idx, idx, drop = FALSE], v[idx])
   x
 }
 
-gt_whimbey <- function(fac, A) {
+.gt_whimbey <- function(fac, A) {
   N <- fac$N[match(A, fac$letter)]
   prod(ifelse(is.infinite(N), 1, (N - 1) / N))
 }
 # finite-population factor (N - n)/(N - 1)
-gt_fpc <- function(fac, f) {
+.gt_fpc <- function(fac, f) {
   i <- match(f, fac$letter); N <- fac$N[i]; n <- fac$n[i]
   if (!length(i)) return(1)
   prod(ifelse(is.infinite(N), 1, ifelse(N <= 1, 0, (N - n) / (N - 1))))
@@ -133,7 +133,7 @@ gt_fpc <- function(fac, f) {
 #' sums of squares `ss` with degrees of freedom `df` (named by source).
 gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL, missing = c("reml", "henderson")) {
   missing <- match.arg(missing)
-  srcs <- gt_sources(fac); ns <- length(srcs)
+  srcs <- .gt_sources(fac); ns <- length(srcs)
   names(srcs) <- vapply(srcs, `[[`, "", "name")
   if (!is.null(arr)) {
     if (!identical(as.integer(dim(arr)), as.integer(fac$n)))
@@ -147,13 +147,13 @@ gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL, missing = c("reml"
       }
       return(gt_henderson(fac, arr))
     }
-    SS <- gt_ss_raw(fac, srcs, arr)
+    SS <- .gt_ss_raw(fac, srcs, arr)
     DF <- vapply(srcs, `[[`, 0, "df")
     gm <- mean(arr)
   } else {
-    key <- gt_norm_name(names(ss)); SS <- DF <- numeric(ns)
+    key <- .gt_norm_name(names(ss)); SS <- DF <- numeric(ns)
     for (i in seq_len(ns)) {
-      j <- match(gt_norm_name(srcs[[i]]$name), key)
+      j <- match(.gt_norm_name(srcs[[i]]$name), key)
       if (is.na(j)) stop(sprintf("Sums of squares are missing for source %s.", srcs[[i]]$name))
       SS[i] <- ss[j]; DF[i] <- df[j]
     }
@@ -162,10 +162,10 @@ gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL, missing = c("reml"
   active <- DF > 0
   MS <- ifelse(active, SS / DF, NA_real_)
   MS0 <- ifelse(active, MS, 0)
-  Cr <- gt_ems(fac, srcs, FALSE); Cm <- gt_ems(fac, srcs, TRUE)
-  rand  <- gt_solve(Cr, MS0, active)
-  mixed <- gt_solve(Cm, MS0, active)
-  wh <- vapply(srcs, function(s) gt_whimbey(fac, s$A), 0)
+  Cr <- .gt_ems(fac, srcs, FALSE); Cm <- .gt_ems(fac, srcs, TRUE)
+  rand  <- .gt_solve(Cr, MS0, active)
+  mixed <- .gt_solve(Cm, MS0, active)
+  wh <- vapply(srcs, function(s) .gt_whimbey(fac, s$A), 0)
   corr <- mixed * wh
   # standard errors of the random-model components (Brennan 2001, eq. 3.?)
   se <- rep(NA_real_, ns)
@@ -189,17 +189,17 @@ gt_analyze <- function(fac, arr = NULL, ss = NULL, df = NULL, missing = c("reml"
 # system that is solved for the components.  When the data are balanced the
 # solution equals the usual ANOVA (expected-mean-square) estimate.
 
-gt_cell_key <- function(obs, n, S) {            # mixed-radix key of the facets in S
+.gt_cell_key <- function(obs, n, S) {            # mixed-radix key of the facets in S
   if (!length(S)) return(rep(1, nrow(obs)))
   k <- rep(0, nrow(obs))
   for (f in S) k <- k * n[f] + (obs[, f] - 1)
   k + 1
 }
-gt_cnt <- function(k) { m <- match(k, unique(k)); tabulate(m)[m] }
+.gt_cnt <- function(k) { m <- match(k, unique(k)); tabulate(m)[m] }
 
-gt_effective_n <- function(fac, obs) {
+.gt_effective_n <- function(fac, obs) {
   vapply(seq_len(fac$m), function(f) {
-    kk <- gt_cell_key(obs, fac$n, setdiff(seq_len(fac$m), f))
+    kk <- .gt_cell_key(obs, fac$n, setdiff(seq_len(fac$m), f))
     cn <- tabulate(match(kk, unique(kk)))
     1 / mean(1 / cn)
   }, 0)
@@ -208,16 +208,16 @@ gt_effective_n <- function(fac, obs) {
 gt_henderson <- function(fac, arr) {
   if (any(is.finite(fac$N)))
     stop("Missing scores can be handled only when every facet is random (universe size INF). With fixed or finite facets, please complete the data or remove the incomplete units.")
-  srcs <- gt_sources(fac); ns <- length(srcs); names(srcs) <- vapply(srcs, `[[`, "", "name")
+  srcs <- .gt_sources(fac); ns <- length(srcs); names(srcs) <- vapply(srcs, `[[`, "", "name")
   m <- fac$m; ok <- which(!is.na(arr))
   obs <- if (m == 1) matrix(ok, ncol = 1) else which(!is.na(arr), arr.ind = TRUE)
   y <- as.vector(arr[ok]); N <- length(y)
   if (N < ns + 1) stop("Too few observed scores to estimate all variance components.")
   Kset <- lapply(srcs, function(s) match(s$K, fac$letter))
-  Tc <- function(S) { k <- gt_cell_key(obs, fac$n, S); g <- match(k, unique(k))
+  Tc <- function(S) { k <- .gt_cell_key(obs, fac$n, S); g <- match(k, unique(k))
     sum(as.vector(rowsum(y, g))^2 / tabulate(g)) }
-  coef <- function(S, Tt) { nl <- gt_cnt(gt_cell_key(obs, fac$n, S))
-    nlu <- gt_cnt(gt_cell_key(obs, fac$n, union(S, Tt))); sum(nlu / nl) }
+  coef <- function(S, Tt) { nl <- .gt_cnt(.gt_cell_key(obs, fac$n, S))
+    nlu <- .gt_cnt(.gt_cell_key(obs, fac$n, union(S, Tt))); sum(nlu / nl) }
   T0 <- Tc(integer(0)); M <- matrix(0, ns, ns); rhs <- numeric(ns)
   for (a in seq_len(ns)) {
     rhs[a] <- Tc(Kset[[a]]) - T0
@@ -226,8 +226,9 @@ gt_henderson <- function(fac, arr) {
   v <- tryCatch(solve(M, rhs), error = function(e)
     stop("The pattern of missing scores leaves some variance components inestimable (the system is singular). Check that every facet level has data in several combinations."))
   names(v) <- names(srcs)
-  fe <- fac; fe$n <- gt_effective_n(fac, obs)      # harmonic-mean n for D-study formulas
-  structure(list(fac = fe, fac_declared = fac, srcs = srcs, SS = rep(NA_real_, ns),
+  # Coefficients use the planned (declared) numbers of levels; the harmonic-mean numbers of observed
+  # levels are kept in n_eff for the reliability of the incomplete scores (gt_gstudy(n_basis = "observed")).
+  structure(list(fac = fac, fac_declared = fac, n_eff = .gt_effective_n(fac, obs), srcs = srcs, SS = rep(NA_real_, ns),
                  df = rep(NA_real_, ns), MS = rep(NA_real_, ns), rand = v, mixed = v,
                  corr = v, se = rep(NA_real_, ns), active = rep(TRUE, ns),
                  grand_mean = mean(y), arr = arr, unbalanced = TRUE,
@@ -244,7 +245,7 @@ gt_reml <- function(fac, arr, maxit = 200, tol = 1e-8, max_q = 2000) {
   srcs <- h$srcs; ns <- length(srcs); m <- fac$m; nr <- ns - 1   # last source = residual (one score per cell)
   ok <- which(!is.na(arr)); obs <- if (m == 1) matrix(ok, ncol = 1) else which(!is.na(arr), arr.ind = TRUE)
   y <- as.vector(arr[ok]); N <- length(y)
-  g <- lapply(srcs[seq_len(nr)], function(s) { k <- gt_cell_key(obs, fac$n, match(s$K, fac$letter)); match(k, unique(k)) })
+  g <- lapply(srcs[seq_len(nr)], function(s) { k <- .gt_cell_key(obs, fac$n, match(s$K, fac$letter)); match(k, unique(k)) })
   qt <- vapply(g, max, 0); off <- c(0, cumsum(qt))[seq_len(nr)]; q <- sum(qt); blk <- rep(seq_len(nr), qt)
   if (q > max_q) stop(sprintf("REML needs %d random effects, more than the limit of %d in this version.", q, max_q))
   # Z'Z from the incidence of observations (no N x q matrix is formed)
@@ -332,8 +333,13 @@ gt_parse_measurement <- function(txt, fac) {
   list(D = D, I = I)
 }
 
-gt_gstudy <- function(an, md) {
+gt_gstudy <- function(an, md, n_basis = c("planned", "observed")) {
+  n_basis <- match.arg(n_basis)
   fac <- an$fac; D <- md$D; I <- md$I; srcs <- an$srcs; ns <- length(srcs)
+  # With missing scores, "planned" uses the declared numbers of levels (the measurement procedure as
+  # designed); "observed" uses the harmonic mean of the observed numbers of levels (Brennan 2001, ch. 7),
+  # i.e. the reliability of the incomplete scores actually collected.
+  if (n_basis == "observed" && !is.null(an$n_eff)) fac$n <- an$n_eff
   used <- pmax(0, an$corr); used[!an$active] <- 0
   tru <- rel <- abs <- W <- numeric(ns)
   for (i in seq_len(ns)) {
@@ -348,11 +354,11 @@ gt_gstudy <- function(an, md) {
       fpcA <- setdiff(fpcA, fac$letter[is.finite(fac$N) & fac$n >= fac$N])
       if (an$active[i]) used[i] <- max(0, an$mixed[i])  # residual: no Whimbey shrinkage
     }
-    adj <- (if (length(nI)) 1 / prod(nI) else 1) * gt_fpc(fac, fpcA)
+    adj <- (if (length(nI)) 1 / prod(nI) else 1) * .gt_fpc(fac, fpcA)
     if (inD) tru[i] <- used[i]
     if (hasD && hasI) rel[i] <- used[i] * adj
     if (hasI) abs[i] <- used[i] * adj
-    W[i] <- used[i] / prod(fac$n[match(s$K, fac$letter)]) * gt_fpc(fac, s$A)
+    W[i] <- used[i] / prod(fac$n[match(s$K, fac$letter)]) * .gt_fpc(fac, s$A)
   }
   vt <- sum(tru); vr <- sum(rel); va <- sum(abs)
   tab <- data.frame(Source = names(srcs), Corrected = an$corr, True = tru,
@@ -389,11 +395,11 @@ gt_dstudy <- function(an, md, n = NULL, N = NULL) {
   f2$N <- pmax(f2$N, f2$n)
   fixed_before <- fac$N == fac$n
   f2$N[fixed_before & is.null(N)] <- f2$n[fixed_before & is.null(N)]
-  srcs <- gt_sources(f2); names(srcs) <- vapply(srcs, `[[`, "", "name")
+  srcs <- .gt_sources(f2); names(srcs) <- vapply(srcs, `[[`, "", "name")
   DF <- vapply(srcs, `[[`, 0, "df"); active <- DF > 0
-  EMS <- as.vector(gt_ems(f2, srcs, FALSE) %*% an$rand)
-  mixed <- gt_solve(gt_ems(f2, srcs, TRUE), EMS, active)
-  wh <- vapply(srcs, function(s) gt_whimbey(f2, s$A), 0)
+  EMS <- as.vector(.gt_ems(f2, srcs, FALSE) %*% an$rand)
+  mixed <- .gt_solve(.gt_ems(f2, srcs, TRUE), EMS, active)
+  wh <- vapply(srcs, function(s) .gt_whimbey(f2, s$A), 0)
   an2 <- an; an2$fac <- f2; an2$srcs <- srcs; an2$df <- DF; an2$active <- active
   an2$mixed <- mixed; an2$corr <- mixed * wh
   gs <- gt_gstudy(an2, md); gs$fac <- f2; gs
@@ -467,7 +473,7 @@ gt_array_from_long <- function(df, fac, value = "score", allow_missing = FALSE) 
 
 # ---- 8. Plain-text reports (EduG-like) -------------------------------------
 
-.f <- function(x, d = 4) ifelse(is.na(x), "   .   ", formatC(x, format = "f", digits = d))
+.gt_fmt <- function(x, d = 4) ifelse(is.na(x), "   .   ", formatC(x, format = "f", digits = d))
 
 gt_report_design <- function(fac, md = NULL, title = "") {
   df <- data.frame(Facet = fac$name, Label = vapply(seq_len(fac$m), function(i)
@@ -482,28 +488,28 @@ gt_report_design <- function(fac, md = NULL, title = "") {
 }
 
 gt_report_anova <- function(an) {
-  t <- data.frame(Source = names(an$srcs), SS = .f(an$SS), df = an$df,
-                  MS = .f(an$MS), Random = .f(ifelse(an$active, an$rand, NA)),
-                  Mixed = .f(ifelse(an$active, an$mixed, NA)),
-                  Corrected = .f(ifelse(an$active, an$corr, NA)),
+  t <- data.frame(Source = names(an$srcs), SS = .gt_fmt(an$SS), df = an$df,
+                  MS = .gt_fmt(an$MS), Random = .gt_fmt(ifelse(an$active, an$rand, NA)),
+                  Mixed = .gt_fmt(ifelse(an$active, an$mixed, NA)),
+                  Corrected = .gt_fmt(ifelse(an$active, an$corr, NA)),
                   Pct = ifelse(an$active, formatC(100 * pmax(0, an$corr) / sum(pmax(0, an$corr[an$active])), format = "f", digits = 1), "."),
-                  SE = .f(an$se))
+                  SE = .gt_fmt(an$se))
   head <- if (isTRUE(an$unbalanced)) sprintf("Variance components estimated by %s from %d of %d scores (SS, df and MS are not defined for incomplete data)",
     if (identical(an$method, "REML")) "REML" else "Henderson's Method 1", an$n_obs, an$n_cells) else "Analysis of variance"
   paste(c(head, capture.output(print(t, row.names = FALSE, right = TRUE))), collapse = "\n")
 }
 
 gt_report_gstudy <- function(gs) {
-  t <- gs$table; t <- data.frame(Source = t$Source, True = .f(t$True),
-       Relative = .f(t$Relative), PctRel = formatC(t$PctRel, format = "f", digits = 1),
-       Absolute = .f(t$Absolute), PctAbs = formatC(t$PctAbs, format = "f", digits = 1))
+  t <- gs$table; t <- data.frame(Source = t$Source, True = .gt_fmt(t$True),
+       Relative = .gt_fmt(t$Relative), PctRel = formatC(t$PctRel, format = "f", digits = 1),
+       Absolute = .gt_fmt(t$Absolute), PctAbs = formatC(t$PctAbs, format = "f", digits = 1))
   tail <- c(sprintf("Sum of variances    true = %s   relative error = %s   absolute error = %s",
-                    .f(gs$var_true), .f(gs$var_rel), .f(gs$var_abs)),
-            sprintf("Standard deviation  relative = %s   absolute = %s", .f(gs$sd_rel), .f(gs$sd_abs)),
+                    .gt_fmt(gs$var_true), .gt_fmt(gs$var_rel), .gt_fmt(gs$var_abs)),
+            sprintf("Standard deviation  relative = %s   absolute = %s", .gt_fmt(gs$sd_rel), .gt_fmt(gs$sd_abs)),
             sprintf("Coef_G relative = %s    Coef_G absolute = %s",
                     formatC(gs$coef_rel, format = "f", digits = 3), formatC(gs$coef_abs, format = "f", digits = 3)),
             if (!is.na(gs$grand_mean)) sprintf("Grand mean = %s   sampling variance of grand mean = %s   SE = %s",
-                    .f(gs$grand_mean), .f(gs$W), .f(sqrt(gs$W))))
+                    .gt_fmt(gs$grand_mean), .gt_fmt(gs$W), .gt_fmt(sqrt(gs$W))))
   paste(c("G study", capture.output(print(t, row.names = FALSE, right = TRUE)), "", tail), collapse = "\n")
 }
 
@@ -511,4 +517,16 @@ gt_report_phi <- function(p) {
   paste(c("Estimate of Phi(lambda)", sprintf("Cut score = lambda = %s", p$lambda),
           if (p$restricted) sprintf("Restricted estimate of Phi(lambda) = %.3f   Raw estimate of Phi(lambda) = %.3f", p$value, p$raw)
           else sprintf("Estimate of Phi(lambda) = %.3f", p$value)), collapse = "\n")
+}
+
+# ---- Naming --------------------------------------------------------------------
+# Public functions are named gt_<name>; internal helpers start with a dot (.gt_<name>).
+# Names used before version 0.4.0 remain available as deprecated aliases that warn once per session.
+.gt_deprecated <- function(old, new, ...) {
+  flag <- paste0(".gt_warned_", old)
+  if (!isTRUE(getOption(flag))) {
+    warning(sprintf("%s() is deprecated since GTLab 0.4.0; use %s() instead.", old, new), call. = FALSE)
+    options(setNames(list(TRUE), flag))
+  }
+  get(new, envir = parent.frame(), mode = "function")(...)   # looked up where the alias was defined
 }

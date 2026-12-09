@@ -4,7 +4,7 @@ APP_FULL    <- "GTLab: A Generalizability Theory Toolkit and Shiny Application i
 APP_TITLE_APA <- "GTLab: A generalizability theory toolkit and Shiny application in R"
 APP_AUTHOR  <- "Asst. Prof. Anusorn Koedsri (ORCID: https://orcid.org/0000-0002-1772-5433)"
 APP_AFFIL   <- "Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University (STOU), Nonthaburi, Thailand"
-APP_VERSION <- "0.3.1"
+APP_VERSION <- "0.4.0"
 APP_DESC    <- "Re-implementation EduG software from the published method (EduG User Guide, Cardinet-Tourneur, Brennan)."
 APP_LICENSE <- c(
   "Copyright \u00a9 2026 Anusorn Koedsri.",
@@ -26,14 +26,17 @@ APP_REFS <- list(
   list("Shavelson, R. J., & Webb, N. M. (1991). ", "Generalizability theory: A primer", ". SAGE Publications."),
   list("Swiss Society for Research in Education Working Group, Edumetrics. (2010). ", "EduG user guide", ". Institut de recherche et de documentation p\u00e9dagogique (IRDP).")
 )
-refs_plain <- function() vapply(APP_REFS, function(r) paste0(r[[1]], r[[2]], r[[3]]), "")
-refs_html <- function() lapply(APP_REFS, function(r)
+.gt_refs_plain <- function() vapply(APP_REFS, function(r) paste0(r[[1]], r[[2]], r[[3]]), "")
+.gt_refs_html <- function() lapply(APP_REFS, function(r)
   shiny::tags$p(style = "padding-left:2em; text-indent:-2em; margin-bottom:6px;", r[[1]], shiny::tags$em(r[[2]]), r[[3]]))
 
-citation_text <- function() paste0(
+gt_citation <- function() paste0(
   "Koedsri, A. (2026). ", APP_TITLE_APA, " (Version ", APP_VERSION, ") [Computer software]. Sukhothai Thammathirat Open University.")
 
-report_footer <- function() paste(c("", strrep("-", 70),
+.gt_report_footer <- function() paste(c("", strrep("-", 70),
   paste0(APP_FULL, " | Version ", APP_VERSION), paste0("Author: ", APP_AUTHOR), APP_AFFIL, APP_DESC,
-  "", APP_LICENSE, "", paste0("How to cite: ", citation_text()),
-  "", "References (APA 7th edition)", refs_plain()), collapse = "\n")
+  "", APP_LICENSE, "", paste0("How to cite: ", gt_citation()),
+  "", "References (APA 7th edition)", .gt_refs_plain()), collapse = "\n")
+
+# Deprecated names (before 0.4.0)
+citation_text <- function(...) .gt_deprecated("citation_text", "gt_citation", ...)

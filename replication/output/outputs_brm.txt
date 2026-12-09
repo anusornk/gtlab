@@ -1,0 +1,132 @@
+## L1
+Observation & estimation design
+   Facet Label Observed Universe Status
+ Persons     P       10      INF random
+   Tasks     T        3        3  fixed
+  Raters   R:T        4      INF random
+
+Measurement design: P / TR 
+## L2
+Analysis of variance
+ Source       SS df      MS Random  Mixed Corrected  Pct     SE
+      P  92.6667  9 10.2963 0.4731 0.6597    0.6597 15.4 0.3856
+      T  48.2000  2 24.1000 0.3252 0.3252    0.2168  5.1 0.4380
+     PT  83.1333 18  4.6185 0.5596 0.5596    0.3730  8.7 0.3766
+    R:T  79.7000  9  8.8556 0.6475 0.6475    0.6475 15.1 0.3794
+   PR:T 192.8000 81  2.3802 2.3802 2.3802    2.3802 55.6 0.3695 
+## L3
+G study
+ Source   True Relative PctRel Absolute PctAbs
+      P 0.6597   0.0000    0.0   0.0000    0.0
+      T 0.0000   0.0000    0.0   0.0000    0.0
+     PT 0.0000   0.0000    0.0   0.0000    0.0
+    R:T 0.0000   0.0000    0.0   0.0540   21.4
+   PR:T 0.0000   0.1984  100.0   0.1984   78.6
+
+Sum of variances    true = 0.6597   relative error = 0.1984   absolute error = 0.2523
+Standard deviation  relative = 0.4454   absolute = 0.5023
+Coef_G relative = 0.769    Coef_G absolute = 0.723
+Grand mean = 4.7500   sampling variance of grand mean = 0.1398   SE = 0.3738 
+## L4
+Estimate of Phi(lambda)
+Cut score = lambda = 4
+Estimate of Phi(lambda) = 0.811 
+## L5
+R = 2: Coef_G relative = 0.624, absolute = 0.567
+R = 4: Coef_G relative = 0.769, absolute = 0.723
+R = 6: Coef_G relative = 0.833, absolute = 0.797
+## L6
+      relative absolute
+2.5%     0.602    0.507
+97.5%    0.872    0.798
+## L6b
+A generalizability study was conducted with Persons as the object of
+measurement and Tasks and Raters as facets of the measurement procedure. The
+design comprised Persons (10 levels, random), Tasks (3 levels, fixed), Raters
+(4 levels within each level of Tasks, random). Variance components were
+estimated by the analysis of variance method (equating mean squares to their
+expectations). Universe-score variance for Persons was 0.660, 15.4% of the
+total variance. The largest other components were the residual (Persons ×
+Raters within Tasks, confounded with random error; 55.6%) and Raters within
+Tasks (15.1%). The generalizability coefficient was Eρ² = .77, 95% CI [.60,
+.87], and the dependability coefficient was Φ = .72, 95% CI [.51, .80]. Both
+coefficients fell below the conventional .80 benchmark. The intervals are
+bootstrap percentile intervals from 500 resamples of Persons; because Raters
+was not resampled, the intervals, particularly that for Φ, are likely too
+narrow. With only 3 levels of Tasks, the estimates involving Tasks are
+imprecise. For a cut score of 4, Φ(λ) = .81.
+## L7
+Raters random: Coef_G relative = 0.750, absolute = 0.745
+Raters fixed : Coef_G relative = 0.960, absolute = 0.953
+## L8
+Pearson correlation between the two raters: 0.626
+  ICC(2,1) absolute agreement, single rater 
+                                      0.628 
+ICC(2,k) absolute agreement, mean of raters 
+                                      0.771 
+         ICC(3,1) consistency, single rater 
+                                      0.623 
+       ICC(3,k) consistency, mean of raters 
+                                      0.768 
+## M1
+ Source ANOVA_complete  REML SE_REML Henderson
+      P          0.694 0.697   0.286     0.741
+      I          0.177 0.129   0.108     0.162
+      O          0.134 0.141   0.219     0.184
+     PI          0.278 0.289   0.120     0.251
+     PO          0.061 0.107   0.084     0.083
+     IO         -0.003 0.010   0.034    -0.013
+    PIO          0.742 0.721   0.118     0.736
+## M2
+                relative absolute
+complete_data      0.833    0.747
+REML_planned_n     0.812    0.733
+REML_observed_n    0.777    0.693
+## M2b
+    P     I     O 
+17.91  5.23  1.69 
+## M3
+PI henderson 
+## M4
+      relative absolute
+2.5%     0.475    0.363
+97.5%    0.930    0.855
+## M5
+A generalizability study was conducted with Persons as the object of
+measurement and Items and Occasions as facets of the measurement procedure.
+The design comprised Persons (20 levels, random), Items (6 levels, random),
+Occasions (2 levels, random). Variance components were estimated by
+restricted maximum likelihood (REML) from the 216 observed scores (24 of 240
+cells were empty). Universe-score variance for Persons was 0.697, 33.3% of
+the total variance. The largest other components were the residual (Persons ×
+Items × Occasions, confounded with random error; 34.4%) and Persons × Items
+(13.8%). The generalizability coefficient was Eρ² = .81, 95% CI [.48, .93],
+and the dependability coefficient was Φ = .73, 95% CI [.36, .86]. The
+generalizability coefficient met the conventional .80 benchmark, whereas the
+dependability coefficient did not. The intervals are bootstrap percentile
+intervals from 500 resamples of Persons and Items; because Occasions was not
+resampled, the intervals, particularly that for Φ, are likely too narrow.
+## M6
+OBJECT OF MEASUREMENT: Persons. The coefficients describe how reliably Persons are distinguished.
+Design type: fully crossed.
+Design facets (name, label, levels, status):
+- Persons (P): 20 levels, random
+- Items (I): 6 levels, random
+- Occasions (O): 2 levels, random
+## M7
+# GTLab 0.4.0: script that reproduces the analysis "Example"
+# Run it from the GTLab folder (the one that contains the R/ directory).
+for (f in c("R/gtheory.R", "R/helpers.R", "R/agreement.R")) source(f, encoding = "UTF-8")
+
+## 1. Design
+fac <- gt_facets(name = c("Persons", "Items", "Occasions"),
+                id   = c("P", "I", "O"),
+                n    = c(20, 6, 2),
+                N    = c(Inf, Inf, Inf))
+md  <- gt_parse_measurement("P/IO", fac)
+
+## 2. Scores (first facet changes slowest, last facet fastest; NA = missing)
+scores <- c(
+  5, NA, 2, 3, 3, 4, 3, 1, 3, 3, 5, NA,
+## L9
+5.8 ms

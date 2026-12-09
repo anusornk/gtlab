@@ -1,25 +1,25 @@
 # Helpers shared by the Shiny app (input parsing and report assembly)
 
 # remove UTF-8 BOM (Excel on Windows) and stray carriage returns
-clean_lines <- function(x) sub("^(\ufeff|\u00ef\u00bb\u00bf)", "", gsub("\r", "", x))
+.gt_clean_lines <- function(x) sub("^(\ufeff|\u00ef\u00bb\u00bf)", "", gsub("\r", "", x))
 
-parse_universe <- function(x) {
+.gt_parse_universe <- function(x) {
   x <- toupper(trimws(x))
   if (x %in% c("I", "INF", "INFINITE", "INFINITY")) Inf else as.numeric(x)
 }
 
 # One facet per line:  Name ; label ; observed levels ; universe size (INF, or a number)
-parse_design_text <- function(txt) {
+.gt_parse_design_text <- function(txt) {
   lines <- trimws(strsplit(txt, "\n")[[1]]); lines <- lines[nzchar(lines)]
   if (!length(lines)) stop("Declare at least one facet.")
   p <- strsplit(lines, "[;\t]")
   if (any(lengths(p) != 4)) stop("Each facet line needs 4 fields: Name ; label ; observed levels ; universe size.")
   gt_facets(name = trimws(vapply(p, `[`, "", 1)), id = trimws(vapply(p, `[`, "", 2)),
-            n = as.numeric(vapply(p, `[`, "", 3)), N = vapply(vapply(p, `[`, "", 4), parse_universe, 0))
+            n = as.numeric(vapply(p, `[`, "", 3)), N = vapply(vapply(p, `[`, "", 4), .gt_parse_universe, 0))
 }
 
-read_scores <- function(lines, fac, allow_missing = FALSE) {
-  lines <- clean_lines(lines)
+gt_read_scores <- function(lines, fac, allow_missing = FALSE) {
+  lines <- .gt_clean_lines(lines)
   lines <- lines[nzchar(trimws(lines))]
   tok <- strsplit(trimws(lines[1]), "[;,\t ]+")[[1]]
   if (anyNA(suppressWarnings(as.numeric(tok[!tok %in% c("NA", ".")])))) {
@@ -34,8 +34,8 @@ read_scores <- function(lines, fac, allow_missing = FALSE) {
   }
 }
 
-read_ss <- function(lines) {
-  lines <- clean_lines(lines)
+gt_read_ss <- function(lines) {
+  lines <- .gt_clean_lines(lines)
   lines <- lines[nzchar(trimws(lines))]
   p <- strsplit(trimws(lines), "[;\t,]")
   if (any(lengths(p) < 3)) stop("Each line needs: source ; sum of squares ; degrees of freedom.")
@@ -44,19 +44,19 @@ read_ss <- function(lines) {
 }
 
 # Optimization options, one per line, e.g.  "R=5, T=3"  and universe sizes  "N.P=500"
-parse_options <- function(txt) {
+.gt_parse_options <- function(txt) {
   lines <- trimws(strsplit(txt, "\n")[[1]]); lines <- lines[nzchar(lines)]
   lapply(lines, function(l) {
     kv <- trimws(strsplit(l, ",")[[1]]); n <- N <- numeric(0)
     for (x in kv) {
       a <- trimws(strsplit(x, "=")[[1]]); if (length(a) != 2) stop(sprintf("Cannot read '%s' (use R=5 or N.P=500).", x))
-      if (grepl("^N\\.", a[1])) N[sub("^N\\.", "", a[1])] <- parse_universe(a[2]) else n[a[1]] <- as.numeric(a[2])
+      if (grepl("^N\\.", a[1])) N[sub("^N\\.", "", a[1])] <- .gt_parse_universe(a[2]) else n[a[1]] <- as.numeric(a[2])
     }
     list(n = n, N = N, label = l)
   })
 }
 
-optimization_table <- function(an, md, opts) {
+gt_dstudy_table <- function(an, md, opts) {
   rows <- lapply(seq_along(opts), function(i) {
     o <- opts[[i]]
     g <- gt_dstudy(an, md, n = if (length(o$n)) o$n else NULL, N = if (length(o$N)) o$N else NULL)
@@ -68,14 +68,14 @@ optimization_table <- function(an, md, opts) {
   do.call(rbind, rows)
 }
 
-build_report <- function(title, fac, md, an, show_anova, show_g, lambda, opt_text, gfacets, means_sets) {
+gt_report <- function(title, fac, md, an, show_anova, show_g, lambda, opt_text, gfacets, means_sets) {
   out <- c(gt_report_design(fac, md, title), "")
   if (show_anova) out <- c(out, gt_report_anova(an), "")
   gs <- gt_gstudy(an, md)
   if (show_g) out <- c(out, gt_report_gstudy(gs), "")
   if (!is.null(lambda) && !is.na(lambda)) out <- c(out, gt_report_phi(gt_phi_lambda(gs, lambda)), "")
   if (nzchar(trimws(opt_text))) {
-    tb <- optimization_table(an, md, parse_options(opt_text))
+    tb <- gt_dstudy_table(an, md, .gt_parse_options(opt_text))
     out <- c(out, "Optimization (D study)", capture.output(print(tb, row.names = FALSE)), "")
   }
   for (f in gfacets) {
@@ -92,7 +92,7 @@ build_report <- function(title, fac, md, an, show_anova, show_g, lambda, opt_tex
 }
 
 # Line plot of Coef_G relative / absolute across the optimization options
-plot_optimization <- function(tb, title = "Coef_G by D-study option", threshold = 0.80) {
+gt_plot_dstudy <- function(tb, title = "Coef_G by D-study option", threshold = 0.80) {
   k <- nrow(tb); x <- seq_len(k)
   rng <- range(c(tb$Coef_G_rel, tb$Coef_G_abs, threshold), na.rm = TRUE)
   yl <- c(max(0, rng[1] - 0.08), min(1, rng[2] + 0.08))
@@ -113,7 +113,7 @@ plot_optimization <- function(tb, title = "Coef_G by D-study option", threshold 
 `%||%` <- function(a, b) if (is.null(a) || !length(a)) b else a
 
 # Plain-language reading of the G-study result
-interpret_results <- function(gs, md, fac) {
+gt_interpret <- function(gs, md, fac) {
   if (is.na(gs$coef_rel)) return("No facet was chosen for comparison, so reliability coefficients are not defined.")
   lvl <- function(x) if (x >= 0.80) "meets the common 0.80 benchmark" else if (x >= 0.70) "is acceptable for low-stakes use but below 0.80" else "is low (below 0.70)"
   s1 <- sprintf("Relative reliability (ranking the objects you compare) %s. Absolute reliability (comparing scores with a fixed standard) %s.", lvl(gs$coef_rel), lvl(gs$coef_abs))
@@ -130,7 +130,7 @@ interpret_results <- function(gs, md, fac) {
 }
 
 # Suggested what-if options when the user has not typed any
-auto_options <- function(fac) {
+.gt_auto_options <- function(fac) {
   cur <- function(over = NULL) { n <- setNames(fac$n, fac$letter); if (length(over)) n[names(over)] <- over; n }
   fmt <- function(n, ch) paste(sprintf("%s=%d", ch, n[ch]), collapse = ", ")
   free <- fac$letter[fac$N > fac$n]
@@ -143,12 +143,12 @@ auto_options <- function(fac) {
 
 
 # Wide tables -> long lines.  Rows = facet 1, columns = facet 2, one file per level of facet 3 (if any).
-read_wide_file <- function(path, name, allow_missing = FALSE) {
+gt_read_wide <- function(path, name, allow_missing = FALSE) {
   if (grepl("\\.xlsx?$", name, ignore.case = TRUE)) {
     if (!requireNamespace("readxl", quietly = TRUE)) stop(sprintf("%s is an Excel file. Save it as CSV (File > Save As > CSV) or install the readxl package.", name))
     m <- as.data.frame(readxl::read_excel(path, col_names = FALSE))
   } else {
-    lines <- clean_lines(readLines(path, warn = FALSE)); lines <- lines[nzchar(trimws(lines))]
+    lines <- .gt_clean_lines(readLines(path, warn = FALSE)); lines <- lines[nzchar(trimws(lines))]
     sep <- if (grepl(";", lines[1])) ";" else if (grepl("\t", lines[1])) "\t" else if (grepl(",", lines[1])) "," else ""
     m <- utils::read.table(text = lines, sep = sep, header = FALSE, stringsAsFactors = FALSE, strip.white = TRUE, fill = FALSE)
   }
@@ -160,13 +160,13 @@ read_wide_file <- function(path, name, allow_missing = FALSE) {
   as.matrix(m)
 }
 
-wide_to_long <- function(files, fac, allow_missing = FALSE) {
+gt_wide_to_long <- function(files, fac, allow_missing = FALSE) {
   if (fac$m < 2 || fac$m > 3 || any(vapply(fac$nest, length, 0) > 0))
     stop("Wide tables work for crossed designs with 2 or 3 facets. Use the long CSV template for other designs.")
   files <- files[order(files$name), , drop = FALSE]
   k <- if (fac$m == 3) fac$n[3] else 1L
   # read every file, then stack them: k files of n1 rows, or one file of k*n1 rows (blocks stacked), both work
-  ms <- lapply(seq_len(nrow(files)), function(r) read_wide_file(files$datapath[r], files$name[r], allow_missing))
+  ms <- lapply(seq_len(nrow(files)), function(r) gt_read_wide(files$datapath[r], files$name[r], allow_missing))
   for (r in seq_along(ms)) if (ncol(ms[[r]]) != fac$n[2])
     stop(sprintf("%s has %d columns, but the design expects %d %s (columns).", files$name[r], ncol(ms[[r]]), fac$n[2], fac$name[2]))
   m <- do.call(rbind, ms)
@@ -199,7 +199,10 @@ gt_warnings <- function(an, fac, md, ci = NULL) {
   if (!isTRUE(an$unbalanced)) {
     low <- names(an$srcs)[act][an$df[act] < 5 & an$df[act] > 0]
     if (length(low)) w <- c(w, sprintf("Few degrees of freedom for %s (< 5): these components, and the coefficients that depend on them, are imprecise.", paste(low, collapse = ", ")))
-  } else w <- c(w, sprintf("Unbalanced data: components were estimated by %s from %d of %d cells; D-study sizes are harmonic means.%s", if (identical(an$method, "REML")) "restricted maximum likelihood (REML; estimates kept at zero or above)" else "Henderson's Method 1", an$n_obs, an$n_cells,
+  } else w <- c(w, sprintf("Unbalanced data: components were estimated by %s from %d of %d cells. Coefficients are for the planned numbers of levels (the design as declared).%s%s", if (identical(an$method, "REML")) "restricted maximum likelihood (REML; estimates kept at zero or above)" else "Henderson's Method 1", an$n_obs, an$n_cells,
+    if (!is.null(an$n_eff) && length(md$D) && length(md$I)) { go <- gt_gstudy(an, md, n_basis = "observed")
+      sprintf(" For the incomplete scores actually collected (harmonic-mean numbers of levels %s), the relative and absolute coefficients are %.3f and %.3f.",
+              paste(sprintf("%s = %.2f", fac$letter[match(md$I, fac$letter)], an$n_eff[match(md$I, fac$letter)]), collapse = ", "), go$coef_rel, go$coef_abs) } else "",
     if (identical(an$method, "REML")) "" else " This estimator is slightly less efficient than REML."))
   if (!is.null(an$note)) w <- c(w, an$note)
   if (!is.null(ci) && fac$m > 1) {
@@ -236,7 +239,7 @@ gt_script <- function(title, fac, md, an, lambda = NULL, opt_text = "", gfacets 
   }
   ms <- if (length(means_sets)) paste0("list(", paste(vapply(means_sets, function(x) q(x), ""), collapse = ", "), ")") else "list()"
   L <- c(L, "", "## 3. Report (the same text the application prints)",
-         sprintf("txt <- build_report(\"%s\", fac, md, an, TRUE, TRUE, %s, %s, %s, %s)", gsub('"', "'", title),
+         sprintf("txt <- gt_report(\"%s\", fac, md, an, TRUE, TRUE, %s, %s, %s, %s)", gsub('"', "'", title),
                  if (is.null(lambda)) "NULL" else format(lambda), q(opt_text), if (length(gfacets)) q(gfacets) else "character(0)", ms),
          "cat(txt, sep = \"\\n\")", "gs <- gt_gstudy(an, md)")
   if (!is.null(ci_facets) && !is.null(an$arr))
@@ -259,3 +262,13 @@ gt_boot_fun <- function(fac, md, an, B = 500, budget = 20) {
        note = if (isTRUE(an$unbalanced) && identical(an$method, "REML") && est == "henderson")
          "To keep the bootstrap fast, the resamples were estimated by Henderson's Method 1 rather than REML; the interval is approximate." else NULL)
 }
+
+# Deprecated names (before 0.4.0)
+read_scores <- function(...) .gt_deprecated("read_scores", "gt_read_scores", ...)
+read_ss <- function(...) .gt_deprecated("read_ss", "gt_read_ss", ...)
+read_wide_file <- function(...) .gt_deprecated("read_wide_file", "gt_read_wide", ...)
+wide_to_long <- function(...) .gt_deprecated("wide_to_long", "gt_wide_to_long", ...)
+build_report <- function(...) .gt_deprecated("build_report", "gt_report", ...)
+optimization_table <- function(...) .gt_deprecated("optimization_table", "gt_dstudy_table", ...)
+plot_optimization <- function(...) .gt_deprecated("plot_optimization", "gt_plot_dstudy", ...)
+interpret_results <- function(...) .gt_deprecated("interpret_results", "gt_interpret", ...)

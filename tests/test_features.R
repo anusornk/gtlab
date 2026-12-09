@@ -6,18 +6,18 @@ runscript <- function(L) { f <- tempfile(fileext = ".R"); writeLines(L, f); capt
 
 ## 1. The exported script reproduces the report byte for byte (raw data, fixed facet, means and options)
 d <- "examples/10_Primer-style_PxIxO_O-fixed"; s <- rd(d)
-fac <- parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
-arr <- read_scores(readLines(file.path(d, "data.txt")), fac); an <- gt_analyze(fac, arr = arr)
+fac <- .gt_parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
+arr <- gt_read_scores(readLines(file.path(d, "data.txt")), fac); an <- gt_analyze(fac, arr = arr)
 opt <- gsub("|", "\n", s$opt, fixed = TRUE); means <- lapply(strsplit(s$means, ",")[[1]], function(x) strsplit(trimws(x), "")[[1]])
-ref <- build_report("T", fac, md, an, TRUE, TRUE, NULL, opt, character(0), means)
+ref <- gt_report("T", fac, md, an, TRUE, TRUE, NULL, opt, character(0), means)
 out <- runscript(gt_script("T", fac, md, an, NULL, opt, character(0), means))
 ok(identical(trimws(paste(out, collapse = "\n")), trimws(ref)), "exported script reproduces the report (crossed, O fixed)")
 
 ## 2. Nested design with Phi(lambda)
 d <- "examples/01_Brennan4_Px(R-in-T)_T-fixed"; s <- rd(d)
-fac <- parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
-arr <- read_scores(readLines(file.path(d, "data.txt")), fac); an <- gt_analyze(fac, arr = arr)
-ref <- build_report("N", fac, md, an, TRUE, TRUE, 4, "R=2", "T", list(c("P", "T")))
+fac <- .gt_parse_design_text(gsub("|", "\n", s$design, fixed = TRUE)); md <- gt_parse_measurement(s$meas, fac)
+arr <- gt_read_scores(readLines(file.path(d, "data.txt")), fac); an <- gt_analyze(fac, arr = arr)
+ref <- gt_report("N", fac, md, an, TRUE, TRUE, 4, "R=2", "T", list(c("P", "T")))
 out <- runscript(gt_script("N", fac, md, an, 4, "R=2", "T", list(c("P", "T"))))
 ok(identical(trimws(paste(out, collapse = "\n")), trimws(ref)), "exported script reproduces the report (nested, Phi(lambda), G-facets)")
 
@@ -29,7 +29,7 @@ ok(any(grepl("0.250", out)) && any(grepl("0.225", out)), "exported script from s
 ## 4. Unbalanced data round trip
 set.seed(5); y <- outer(rnorm(20), rep(1, 6)) + matrix(rnorm(120), 20); y[c(3, 17, 40, 77)] <- NA
 fac <- gt_facets(c("P", "I"), c("P", "I"), c(20, 6), c(Inf, Inf)); md <- gt_parse_measurement("P/I", fac); an <- gt_analyze(fac, arr = y)
-ref <- build_report("U", fac, md, an, TRUE, TRUE, NULL, "", character(0), list())
+ref <- gt_report("U", fac, md, an, TRUE, TRUE, NULL, "", character(0), list())
 out <- runscript(gt_script("U", fac, md, an))
 ok(identical(trimws(paste(out, collapse = "\n")), trimws(ref)), "exported script reproduces an unbalanced analysis (NA kept)")
 ok(any(grepl("REML|Henderson", gt_warnings(an, fac, md))), "unbalanced warning is issued")
@@ -42,4 +42,17 @@ set.seed(1); z <- matrix(rnorm(200), 40); fz <- gt_facets(c("P", "I"), c("P", "I
 az <- gt_analyze(fz, arr = z)
 ok(any(grepl("Negative variance", gt_warnings(az, fz, mz))), "negative variance estimate triggers a warning")
 ok(any(grepl("only P", gt_warnings(az, fz, mz, list(facets = "P")) )) || any(grepl("resampled only", gt_warnings(az, fz, mz, list(facets = "P")))), "persons-only bootstrap triggers a warning")
+# rater facet given explicitly (a facet named "Scorers B" would not be recognised by name)
+fz <- gt_facets(c("Persons", "Items", "Sources"), c("P", "I", "S"), n = c(30, 5, 2), N = rep(Inf, 3))
+set.seed(3); az <- array(rnorm(300), c(30, 5, 2)) + rnorm(30)
+mz <- gt_parse_measurement("P/IS", fz)
+ok(is.null(gt_agreement(az, fz, mz)) && !is.null(gt_agreement(az, fz, mz, rater = "S")), "agreement: rater facet chosen by argument")
+# naming: public functions start with gt_; old names still work but warn
+pub <- ls(globalenv())[vapply(ls(globalenv()), function(n) is.function(get(n)), TRUE)]
+old <- c("agreement", "agreement_text", "read_scores", "read_ss", "read_wide_file", "wide_to_long", "build_report",
+         "optimization_table", "plot_optimization", "interpret_results")
+newfun <- setdiff(pub, c(old, "ok", "rd", "runscript", "%||%"))   # test helpers and the %||% operator
+ok(all(grepl("^gt_", newfun)), sprintf("every public function is named gt_*: %s", paste(newfun[!grepl("^gt_", newfun)], collapse = ", ")))
+w <- tryCatch(agreement(az, fz, mz, rater = "S"), warning = function(w) conditionMessage(w))
+ok(is.character(w) && grepl("gt_agreement", w), "old name agreement() still works and points to gt_agreement()")
 cat("\nAll feature tests passed.\n")

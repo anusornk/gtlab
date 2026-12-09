@@ -23,7 +23,7 @@ gs <- gt_gstudy(an, md); cat(gt_report_gstudy(gs), "\n\n"); cat(gt_report_phi(gt
 for (r in c(2, 4, 6)) { g <- gt_dstudy(an, md, n = c(R = r)); cat(sprintf("R = %d: Coef_G relative = %.3f, absolute = %.3f\n", r, g$coef_rel, g$coef_abs)) }
 est <- function(a) { x <- gt_gstudy(gt_analyze(fac, arr = a), md); c(x$coef_rel, x$coef_abs) }
 ci <- gt_ci(est, y, fac, md, B = 500, seed = 1); print(round(ci$q, 3))
-cat("\n", apa_results(fac, md, an, gs, ci, gt_phi_lambda(gs, 4)), "\n")
+cat("\n", gt_apa_results(fac, md, an, gs, ci, gt_phi_lambda(gs, 4)), "\n")
 
 ## ---- Section 4.2: human and automated scorers -----------------------------------
 sec("Section 4.2")
@@ -39,7 +39,7 @@ for (N in c(Inf, 2)) {
   m2 <- gt_parse_measurement("P/IR", f2); g <- gt_gstudy(gt_analyze(f2, arr = a), m2)
   cat(sprintf("Raters %s: Coef_G relative = %.3f, absolute = %.3f\n", if (is.infinite(N)) "random" else "fixed ", g$coef_rel, g$coef_abs)) }
 f2 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), n = c(50, 15, 2), N = c(Inf, Inf, Inf)); m2 <- gt_parse_measurement("P/IR", f2)
-cat(agreement_text(agreement(a, f2, m2)), "\n")
+cat(gt_report_agreement(gt_agreement(a, f2, m2)), "\n")
 
 ## ---- Section 4.3: missing scores, REML, and the results paragraph -----------------
 sec("Section 4.3")
@@ -53,8 +53,8 @@ cat(sprintf("Complete data: Coef_G relative = %.3f, absolute = %.3f\n", gt_gstud
 gr <- gt_gstudy(a_reml, mr); cat(sprintf("REML: %d of %d scores, Coef_G relative = %.3f, absolute = %.3f, effective items = %.2f, occasions = %.2f\n",
   a_reml$n_obs, a_reml$n_cells, gr$coef_rel, gr$coef_abs, a_reml$fac$n[2], a_reml$fac$n[3]))
 bf <- gt_boot_fun(fr, mr, a_reml); cir <- gt_ci(bf$fun, ym, fr, mr, B = 500, seed = 1, facets = gt_default_ci_facets(fr, mr))   # as in the application
-cat("\n", apa_results(fr, mr, a_reml, gr, cir), "\n")
-cat("\nFacts sent to a language model (if the user asks for rewording):\n", apa_facts(fr, mr, a_reml, gr, cir, warn = c(gt_warnings(a_reml, fr, mr, cir), bf$note)), "\n")
+cat("\n", gt_apa_results(fr, mr, a_reml, gr, cir), "\n")
+cat("\nFacts sent to a language model (if the user asks for rewording):\n", gt_apa_facts(fr, mr, a_reml, gr, cir, warn = c(gt_warnings(a_reml, fr, mr, cir), bf$note)), "\n")
 sc <- gt_script("Example 4.3", fr, mr, a_reml); cat("\nExported script:", length(sc), "lines; first lines:\n"); cat(head(sc, 10), sep = "\n")
 
 ## ---- Section 5.1: test suite --------------------------------------------------------
@@ -68,7 +68,7 @@ sec("Section 5.3")
 set.seed(2026); a <- gen(50); f3 <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), c(50, 15, 2), rep(Inf, 3)); m3 <- gt_parse_measurement("P/IR", f3)
 t1 <- system.time(for (k in 1:100) gt_gstudy(gt_analyze(f3, arr = a), m3))[["elapsed"]] / 100
 cat(sprintf("Complete 50 x 15 x 2 analysis: %.1f ms\n", 1000 * t1))
-simarr <- function(fac, sd) { arr <- array(0, fac$n); s <- gt_sources(fac); idx <- as.matrix(expand.grid(lapply(fac$n, seq_len)))
+simarr <- function(fac, sd) { arr <- array(0, fac$n); s <- .gt_sources(fac); idx <- as.matrix(expand.grid(lapply(fac$n, seq_len)))
   for (k in seq_along(s)) { K <- match(s[[k]]$K, fac$letter); e <- array(rnorm(prod(fac$n[K]), 0, sd), fac$n[K]); arr[idx] <- arr[idx] + e[idx[, K, drop = FALSE]] }; arr }
 for (nn in list(c(50, 10), c(300, 10), c(1000, 20), c(50, 10, 2))) {
   L <- c("P", "I", "O")[seq_along(nn)]; ff <- gt_facets(L, L, nn, rep(Inf, length(nn))); set.seed(1); yy <- simarr(ff, .8); yy[sample(length(yy), .2 * length(yy))] <- NA
@@ -90,14 +90,14 @@ print(format(t5, digits = 3), row.names = FALSE); write.csv(t5, file.path(out, "
 
 ## ---- Section 5.5: REML reaches the maximum of the restricted likelihood ----------------------
 sec("Section 5.5")
-ll_dense <- function(fac, arr) { ok <- !is.na(arr); obs <- which(ok, arr.ind = TRUE); yv <- arr[ok]; s <- gt_sources(fac)
+ll_dense <- function(fac, arr) { ok <- !is.na(arr); obs <- which(ok, arr.ind = TRUE); yv <- arr[ok]; s <- .gt_sources(fac)
   Ks <- lapply(s, function(x) { g <- interaction(as.data.frame(obs[, match(x$K, fac$letter), drop = FALSE]), drop = TRUE); tcrossprod(model.matrix(~ g - 1)) })
   function(th) { V <- Reduce(`+`, Map(`*`, th, Ks)); ch <- chol(V); Vi <- chol2inv(ch); s1 <- sum(Vi); rr <- yv - sum(Vi %*% yv) / s1; -sum(log(diag(ch))) - .5 * log(s1) - .5 * sum(rr * (Vi %*% rr)) } }
 designs <- list(function(n) gt_facets(c("P", "I"), c("P", "I"), n[1:2], c(Inf, Inf)), function(n) gt_facets(c("P", "I", "O"), c("P", "I", "O"), n, rep(Inf, 3)),
                 function(n) gt_facets(c("P", "O", "I"), c("P", "O", "I:O"), n, rep(Inf, 3)), function(n) gt_facets(c("S", "P", "I"), c("S", "P:S", "I"), n, rep(Inf, 3)))
 set.seed(99); st <- c(fitted = 0, refused = 0, below_max = 0); gap <- numeric(0); zero <- 0
 for (it in 1:150) {
-  k <- sample(4, 1); n <- c(sample(4:15, 1), sample(2:6, 1), sample(2:4, 1)); ff <- designs[[k]](n); s <- gt_sources(ff); ns <- length(s)
+  k <- sample(4, 1); n <- c(sample(4:15, 1), sample(2:6, 1), sample(2:4, 1)); ff <- designs[[k]](n); s <- .gt_sources(ff); ns <- length(s)
   sds <- runif(ns) * rbinom(ns, 1, .6); sds[ns] <- runif(1, .3, 1.5); arr <- array(rnorm(prod(ff$n), 0, sds[ns]), ff$n); idx <- as.matrix(expand.grid(lapply(ff$n, seq_len)))
   for (j in seq_len(ns - 1)) { K <- match(s[[j]]$K, ff$letter); e <- array(rnorm(prod(ff$n[K]), 0, sds[j]), ff$n[K]); arr[idx] <- arr[idx] + e[idx[, K, drop = FALSE]] }
   arr[sample(length(arr), runif(1, .05, .7) * length(arr))] <- NA
@@ -112,7 +112,7 @@ print(st); cat(sprintf("largest likelihood shortfall %.1e; data sets with at lea
 if (mode == "full") {
   sec("Section 5.2 (Monte Carlo study; 24 conditions x 500 replications)")
   est2 <- function(a, Nr) { np <- dim(a)[1]; fc <- gt_facets(c("Persons", "Items", "Raters"), c("P", "I", "R"), c(np, 15, 2), c(Inf, Inf, Nr))
-    g <- gt_gstudy(gt_analyze(fc, arr = a), gt_parse_measurement("P/IR", fc)); pm <- apply(a, c(1, 3), mean); c(g$coef_rel, g$coef_abs, cor(pm[, 1], pm[, 2]), ag_icc(pm)[1]) }
+    g <- gt_gstudy(gt_analyze(fc, arr = a), gt_parse_measurement("P/IR", fc)); pm <- apply(a, c(1, 3), mean); c(g$coef_rel, g$coef_abs, cor(pm[, 1], pm[, 2]), .gt_icc(pm)[1]) }
   grid <- expand.grid(s2pr = c(.05, .25, .5, 1), delta = c(0, .7), np = c(30, 50, 100))
   one <- function(k) { set.seed(1000 + k); g <- grid[k, ]; M <- matrix(NA_real_, 500, 8); for (b in 1:500) { a <- gen(g$np, delta = g$delta, s2pr = g$s2pr); M[b, ] <- c(est2(a, Inf), est2(a, 2)) }; M }
   res <- parallel::mclapply(seq_len(nrow(grid)), one, mc.cores = 2)
