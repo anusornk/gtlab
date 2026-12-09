@@ -39,7 +39,8 @@ jobs:
       - name: Smoke test the bundled copy (starts the app and requests the page)
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath build\R\bin\Rscript.exe -ArgumentList '-e', "shiny::runApp('build/app', port = 4599, launch.browser = FALSE)" -PassThru -RedirectStandardError err.log -RedirectStandardOutput out.log
+          # Start-Process joins -ArgumentList with spaces and does not quote them, so the R call must contain no spaces
+          $p = Start-Process -FilePath build\R\bin\Rscript.exe -ArgumentList '-e', "shiny::runApp('build/app',port=4599,launch.browser=FALSE)" -PassThru -RedirectStandardError err.log -RedirectStandardOutput out.log
           $ok = $false
           foreach ($i in 1..30) {
             Start-Sleep -Seconds 2
