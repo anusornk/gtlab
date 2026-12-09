@@ -1,6 +1,15 @@
 # GTLab NEWS
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-09)
+
+### Results change for data with missing scores
+
+**If some scores in your data are missing, GTLab 0.4.0 reports different coefficients from 0.3.x for the same
+file.** Version 0.3.x computed the coefficients with the harmonic mean of the observed numbers of levels;
+0.4.0 uses the planned numbers of levels declared in the design, so the coefficients describe the
+measurement procedure as designed and are usually higher. The variance components are unchanged.
+To obtain the 0.3.x values, use `gt_gstudy(an, md, n_basis = "observed")`; the report's warnings also give
+them. Complete data give the same results as before.
 
 ### Consistent function names
 
