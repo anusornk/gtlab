@@ -6,7 +6,7 @@ Re-implementation EduG software from the published method (EduG User Guide, Card
 
 ## How to cite this software
 
-Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University.
+Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.4.0) [Computer software]. Sukhothai Thammathirat Open University.
 
 ## References
 

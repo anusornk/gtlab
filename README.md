@@ -11,7 +11,7 @@
 
 GTLab estimates variance components and reliability (generalizability) coefficients for educational and psychological measurement designs. It is a free, open-source re-implementation, written in R, of the generalizability theory methods of EduG (the Cardinet–Tourneur approach). It uses no code from EduG. You work in a guided web page on your own computer; no programming is needed.
 
-Version 0.3.1 · Author: Asst. Prof. Anusorn Koedsri, Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University (ORCID [0000-0002-1772-5433](https://orcid.org/0000-0002-1772-5433))
+Version 0.4.0 · Author: Asst. Prof. Anusorn Koedsri, Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University (ORCID [0000-0002-1772-5433](https://orcid.org/0000-0002-1772-5433))
 
 ### Quick start
 
@@ -76,7 +76,7 @@ c(gs$coef_rel, gs$coef_abs)
 Run the tests with `Rscript tests/test_core.R` (and `test_unbalanced.R`, `test_features.R`, `test_interpret.R`).
 
 ### How to cite
-Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
+Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.4.0) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
 
 This DOI always resolves to the latest version; each version also has its own DOI on Zenodo. Version 0.3.0: https://doi.org/10.5281/zenodo.24962856 (0.3.1 changes documentation only). Methods: Cardinet & Tourneur (1985); Cardinet, Johnson & Pini (2010); Brennan (2001); see `REFERENCES.md`.
 
@@ -92,7 +92,7 @@ GNU General Public License v3 or later (`LICENSE.txt`). You may use, study, chan
 
 GTLab ประมาณองค์ประกอบความแปรปรวนและสัมประสิทธิ์ความเชื่อมั่น (generalizability coefficients) ของการวัดทางการศึกษาและจิตวิทยา เป็นโปรแกรมฟรีแบบโอเพนซอร์สที่เขียนใหม่ด้วย R ตามวิธีของ EduG (แนวทาง Cardinet–Tourneur) โดยไม่ใช้โค้ดของ EduG ผู้ใช้ทำงานผ่านหน้าเว็บบนเครื่องของตนเองทีละขั้น ไม่ต้องเขียนโปรแกรม
 
-รุ่น 0.3.1 · ผู้พัฒนา: ผศ.ดร.อนุสรณ์ เกิดศรี สำนักทะเบียนและวัดผล มหาวิทยาลัยสุโขทัยธรรมาธิราช
+รุ่น 0.4.0 · ผู้พัฒนา: ผศ.ดร.อนุสรณ์ เกิดศรี สำนักทะเบียนและวัดผล มหาวิทยาลัยสุโขทัยธรรมาธิราช
 
 ### เริ่มใช้งาน
 
@@ -145,7 +145,7 @@ GTLab ประมาณองค์ประกอบความแปรป�
 | `README.md`, `LICENSE.txt` | `replication/` สคริปต์ทำซ้ำผลของต้นฉบับบทความ, `cloudflare-worker/` บริการ AI, `installer/` สร้างตัวติดตั้ง Windows |
 
 ### การอ้างอิง
-Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
+Koedsri, A. (2026). *GTLab: A generalizability theory toolkit and Shiny application in R* (Version 0.4.0) [Computer software]. Sukhothai Thammathirat Open University. https://doi.org/10.5281/zenodo.24962855
 
 DOI ข้างต้นชี้ไปรุ่นล่าสุดเสมอ และแต่ละรุ่นมี DOI ของตนเองบน Zenodo รุ่น 0.3.0: https://doi.org/10.5281/zenodo.24962856 (รุ่น 0.3.1 แก้เฉพาะเอกสาร) รายการอ้างอิงด้านวิธีการอยู่ใน `REFERENCES.md`
 

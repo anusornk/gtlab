@@ -1,5 +1,5 @@
 GTLab: A Generalizability Theory Toolkit and Shiny Application in R
-Version 0.3.1
+Version 0.4.0
 
 Copyright (C) 2026 Anusorn Koedsri (Asst. Prof.), Office of Registration, Records and Evaluation, Sukhothai Thammathirat Open University, Nonthaburi, Thailand.
 
@@ -9,7 +9,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 Attribution and citation: the licence requires that copyright and licence notices are kept in copies and modified versions. Please also cite GTLab when you use it in teaching or research:
 
-  Koedsri, A. (2026). GTLab: A generalizability theory toolkit and Shiny application in R (Version 0.3.1) [Computer software]. Sukhothai Thammathirat Open University.
+  Koedsri, A. (2026). GTLab: A generalizability theory toolkit and Shiny application in R (Version 0.4.0) [Computer software]. Sukhothai Thammathirat Open University.
 
 Third-party components (R, shiny) remain under their own licences; see THIRD-PARTY-NOTICES.txt. Example data sets derived from Brennan (2001) and Rajaratnam et al. keep their original terms.
 
