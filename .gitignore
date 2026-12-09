@@ -3,3 +3,6 @@ _to_delete/
 .Rhistory
 .RData
 *.Rproj.user/
+HANDOFF.md
+*.bak
+_handoff/
