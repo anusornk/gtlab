@@ -1,0 +1,19 @@
+"check","raters","seed","maxdiff"
+"ICC (4 forms)",2,1,5.55111512312578e-17
+"Quadratic weighted kappa",2,1,5.55111512312578e-17
+"ICC (4 forms)",2,2,4.44089209850063e-16
+"Quadratic weighted kappa",2,2,0
+"ICC (4 forms)",2,3,3.33066907387547e-16
+"Quadratic weighted kappa",2,3,2.22044604925031e-16
+"ICC (4 forms)",3,1,6.66133814775094e-16
+"Quadratic weighted kappa",3,1,1.11022302462516e-16
+"ICC (4 forms)",3,2,1.11022302462516e-16
+"Quadratic weighted kappa",3,2,3.88578058618805e-16
+"ICC (4 forms)",3,3,3.33066907387547e-16
+"Quadratic weighted kappa",3,3,1.66533453693773e-16
+"ICC (4 forms)",4,1,1.11022302462516e-16
+"Quadratic weighted kappa",4,1,1.11022302462516e-16
+"ICC (4 forms)",4,2,5.55111512312578e-16
+"Quadratic weighted kappa",4,2,1.66533453693773e-16
+"ICC (4 forms)",4,3,1.11022302462516e-16
+"Quadratic weighted kappa",4,3,0

@@ -1,0 +1,279 @@
+
+                          GGGGGGGGGG   EEEEEEEEEEEE  NN        NN    OOOOOOOO    VV        VV   AAAAAAAAAA 
+                         GGGGGGGGGGGG  EEEEEEEEEEEE  NNN       NN   OOOOOOOOOO   VV        VV  AAAAAAAAAAAA
+                         GG         G  EE            NNNN      NN  OO        OO  VV        VV  AA        AA
+                         GG            EE            NN NN     NN  OO        OO   VV      VV   AA        AA
+                         GG            EE            NN  NN    NN  OO        OO   VV      VV   AA        AA
+                         GG            EE            NN   NN   NN  OO        OO   VV      VV   AA        AA
+                         GG            EE            NN    NN  NN  OO        OO    VV    VV    AA        AA
+                         GG            EEEEEEEE      NN     NN NN  OO        OO    VV    VV    AA        AA
+                         GG      GGGG  EEEEEEEE      NN      NNNN  OO        OO    VV    VV    AAAAAAAAAAAA
+                         GG      GGGG  EE            NN       NNN  OO        OO     VV  VV     AAAAAAAAAAAA
+                         GG        GG  EE            NN        NN  OO        OO     VV  VV     AA        AA
+                         GG        GG  EE            NN        NN  OO        OO     VV  VV     AA        AA
+                         GG        GG  EE            NN        NN  OO        OO      V  V      AA        AA
+                         GG        GG  EE            NN        NN  OO        OO      VVVV      AA        AA
+                         GGGGGGGGGGGG  EEEEEEEEEEEE  NN        NN   OOOOOOOOOO       VVVV      AA        AA
+                          GGGGGGGGGG   EEEEEEEEEEEE  NN        NN    OOOOOOOO         VV       AA        AA
+
+
+                                           A GENERAL PURPOSE ANALYSIS OF VARIANCE SYSTEM
+                                             ---                      -  --
+
+                                      GENOVA IS A FORTRAN 77 PROGRAM FOR ANALYSIS OF VARIANCE
+                                        AND GENERALIZABILITY ANALYSES WITH BALANCED DESIGNS
+
+
+                                                             AUTHORS
+
+                                                         Joe E. Crick, Ed.D.
+                                               Chief Technology & Information Officer
+                                         Vice President Applications and Database Services
+                                                National Board of Medical Examiners
+                                                      Philadelphia, PA  19104
+
+                                                      Robert L. Brennan, Ed.D.
+                                                   Director, Iowa Testing Program
+                                                         University of Iowa
+                                                       Iowa City, Iowa 52242
+
+
+                                                           VERSION 3.1
+                                                          January, 2001
+                               GENOVA has been checked for accuracy of output, however the authors
+                                can make no assurances that the program is totally without error.
+
+              GENOVA was developed in part under contract No. N00123-78-C-1206 with the Navy Personnel Research and 
+              Development Center (NPRDC); Robert L. Brennan Principal Investigator.  GENOVA does not necessarily
+              reflect NPRDC positions or policy, and no official endorsement should be inferred
+   GENOVA  VERSION 3.1                                                                                                PAGE       1
+                                                     CONTROL CARD INPUT LISTING
+
+
+   COLUMN   11111111112222222222333333333344444444445555555555666666666677777777778
+   12345678901234567890123456789012345678901234567890123456789012345678901234567890
+   GSTUDY      B4_Trandom                                                          
+   OPTIONS     RECORDS 1                                                           
+   EFFECT      * P 10 0                                                            
+   EFFECT      + T 3 0                                                             
+   EFFECT      + R:T 4 0                                                           
+   FORMAT      (8F12.5)                                                            
+   PROCESS                                                                         
+   GENOVA  VERSION 3.1                                                                                                PAGE       2
+          G STUDY                                            B4_Trandom                             
+
+                                             EXPANDED MAIN AND INTERACTION EFFECT TABLE             
+
+         (** = INFINITE)    P         T         R                  TOTAL   DEGREES                                                
+         SAMPLE SIZE       10         3         4        PRIMARY  NUMBER     OF                                                   
+         UNIVERSE SIZE   ****      ****      ****        INDICES  INDICES  FREEDOM                                                
+        **********************************************
+        *              *         *         *         *
+        *  P           *    1    *    0    *    0    *      1        1          9                                                 
+        *  T           *    0    *    1    *    0    *      1        1          2                                                 
+        *  R:T         *    0    *    2    *    1    *      1        2          9                                                 
+        *              *         *         *         *
+        **********************************************
+        *              *         *         *         *
+        *  PT          *    1    *    1    *    0    *      2        2         18                                                 
+        *  PR:T        *    1    *    2    *    1    *      2        3         81                                                 
+        *              *         *         *         *
+        **********************************************
+   GENOVA  VERSION 3.1                                                                                                PAGE       3
+          G STUDY                                            B4_Trandom                             
+
+                                               INPUT RECORD LISTING WITH RECORD MEANS               
+
+
+ RECORD #      1     5.00000     6.00000     5.00000     5.00000     5.00000     3.00000     4.00000     5.00000
+                     6.00000     7.00000     3.00000     3.00000     4.75000
+
+ RECORD #     10     4.00000     4.00000     4.00000     3.00000     3.00000     5.00000     6.00000     5.00000
+                     5.00000     7.00000     1.00000     1.00000     4.00000
+   GENOVA  VERSION 3.1                                                                                                PAGE       4
+          G STUDY                                            B4_Trandom                             
+
+                                                          CELL MEAN SCORES                          
+
+
+ **********************************************************************************************************************************
+
+                                             *** GRAND MEAN =            4.7500000 ***
+
+
+ **********************************************************************************************************************************
+
+   MEAN SCORES FOR EFFECT:  T              SUBSCRIPT NOTATION:  (T)                
+
+
+         (1) =           5.500000        (2) =           4.800000        (3) =           3.950000                                 
+
+ **********************************************************************************************************************************
+
+   MEAN SCORES FOR EFFECT:  R:T            SUBSCRIPT NOTATION:  (T,R)              
+
+
+        (1,1) =          6.100000       (1,2) =          4.800000       (1,3) =          5.600000       (1,4) =          5.500000 
+        (2,1) =          5.300000       (2,2) =          4.300000       (2,3) =          4.700000       (2,4) =          4.900000 
+        (3,1) =          4.800000       (3,2) =          5.600000       (3,3) =          2.600000       (3,4) =          2.800000 
+   GENOVA  VERSION 3.1                                                                                                PAGE       5
+          G STUDY                                            B4_Trandom                             
+
+                                                            ANOVA TABLE                             
+
+         (** = INFINITE)    P         T         R                                                                                 
+         SAMPLE SIZE       10         3         4                                                                                 
+         UNIVERSE SIZE   ****      ****      ****                                                                                 
+        ------------------------------------------------------------------------------------------------------------------
+                      DEGREES      SUMS OF        SUMS OF                             (QF = QUASI F RATIO)
+                         OF      SQUARES FOR    SQUARES FOR       MEAN            F            F-TEST DEGREES OF FREEDOM
+         EFFECT       FREEDOM    MEAN SCORES   SCORE EFFECTS     SQUARES      STATISTIC        NUMERATOR      DENOMINATOR
+        ------------------------------------------------------------------------------------------------------------------
+         P                  9     2800.16667       92.66667      10.29630       2.22935               9              18           
+         T                  2     2755.70000       48.20000      24.10000       2.17238 QF            2 QF           12 QF        
+         R:T                9     2835.40000       79.70000       8.85556       3.72044               9              81           
+        ------------------------------------------------------------------------------------------------------------------
+         PT                18     2931.50000       83.13333       4.61852       1.94035              18              81           
+         PR:T              81     3204.00000      192.80000       2.38025                                                         
+        ------------------------------------------------------------------------------------------------------------------
+         MEAN                     2707.50000
+        ------------------------------------------------------------------------------------------------------------------
+         TOTAL            119                     496.50000
+        ------------------------------------------------------------------------------------------------------------------
+           NOTE: FOR GENERALIZABILITY ANALYSES, F-STATISTICS SHOULD BE IGNORED
+   GENOVA  VERSION 3.1                                                                                                PAGE       6
+          G STUDY                                            B4_Trandom                             
+
+                                                          G STUDY RESULTS                           
+
+         (** = INFINITE)    P         T         R                                                                                 
+         SAMPLE SIZE       10         3         4                                                                                 
+         UNIVERSE SIZE   ****      ****      ****                                     QFM = QUADRATIC FORM                        
+        -----------------------------------------------------------------------------
+                                   M O D E L   V A R I A N C E   C O M P O N E N T S
+                      DEGREES      - - - - -   - - - - - - - -   - - - - - - - - - -
+                         OF          USING            USING EMS          STANDARD
+         EFFECT       FREEDOM      ALGORITHM          EQUATIONS           ERROR
+        -----------------------------------------------------------------------------
+         P                  9        0.4731481          0.4731481          0.3855758                                              
+         T                  2        0.3251543          0.3251543          0.4379875                                              
+         R:T                9        0.6475309          0.6475309          0.3794056                                              
+        -----------------------------------------------------------------------------
+         PT                18        0.5595679          0.5595679          0.3766291                                              
+         PR:T              81        2.3802469          2.3802469          0.3694860                                              
+        -----------------------------------------------------------------------------
+           NOTE: THE "ALGORITHM" AND "EMS" ESTIMATED VARIANCE COMPONENTS WILL BE
+                 IDENTICAL IF THERE ARE NO NEGATIVE ESTIMATES
+   GENOVA  VERSION 3.1                                                                                                PAGE       7
+          G STUDY                                            B4_Trandom                             
+
+                                                   EXPECTED MEAN SQUARE EQUATIONS                   
+
+         (** = INFINITE)    P         T         R                                                                                 
+         SAMPLE SIZE       10         3         4                                                                                 
+         UNIVERSE SIZE   ****      ****      ****                                                                                 
+
+
+
+ EMS(P)           =  1.00*VC(PR:T)  +  4.00*VC(PT)  +  12.00*VC(P)                                                                 
+
+ EMS(T)           =  1.00*VC(PR:T)  +  4.00*VC(PT)  +  10.00*VC(R:T)  +  40.00*VC(T)                                               
+
+ EMS(R:T)         =  1.00*VC(PR:T)  +  10.00*VC(R:T)                                                                               
+
+ EMS(PT)          =  1.00*VC(PR:T)  +  4.00*VC(PT)                                                                                 
+
+ EMS(PR:T)        =  1.00*VC(PR:T)                                                                                                 
+   GENOVA  VERSION 3.1                                                                                                PAGE       8
+          G STUDY                                            B4_Trandom                             
+
+                                 VARIANCE - COVARIANCE MATRIX FOR ESTIMATED VARIANCE COMPONENTS (V) 
+
+
+                  P             T             R:T           PT            PR:T                                                    
+
+ P                0.1486687
+ T                0.0044439     0.1918331
+ R:T              0.0000000    -0.0359871     0.1439486
+ PT              -0.0444390    -0.0141849     0.0034130     0.1418495
+ PR:T             0.0000000     0.0034130    -0.0136520    -0.0341300     0.1365199
+   GENOVA  VERSION 3.1                                                                                                PAGE       9
+                                                     CONTROL CARD INPUT LISTING
+
+
+   COLUMN   11111111112222222222333333333344444444445555555555666666666677777777778
+   12345678901234567890123456789012345678901234567890123456789012345678901234567890
+   DSTUDY      B4_Trandom observed sizes                                           
+   DEFFECT     $ P                                                                 
+   DEFFECT       T 3                                                               
+   DEFFECT       R:T 4                                                             
+   DCUT        4                                                                   
+   ENDDSTUDY                                                                       
+   GENOVA  VERSION 3.1                                                                                                PAGE      10
+          D STUDY                                    B4_Trandom observed sizes                      
+
+                                                   D STUDY DESIGN NUMBER 001-001                    
+
+       OBJECT OF MEASUREMENT :      P                       FACETS :      T          R:T     
+     G STUDY POPULATION SIZE : INFINITE     G STUDY UNIVERSE SIZES : INFINITE    INFINITE                                        
+     D STUDY POPULATION SIZE : INFINITE     D STUDY UNIVERSE SIZES : INFINITE    INFINITE                                        
+         D STUDY SAMPLE SIZE :    10          D STUDY SAMPLE SIZES :     3           4                                           
+ ----------------------------------------------------------------------------------------------------------------------------------
+                          VARIANCE COMPONENTS IN TERMS OF                            VARIANCE COMPONENTS IN TERMS OF
+                G STUDY UNIVERSE (OF ADMISSIBLE OBSERVATIONS) SIZES             D STUDY UNIVERSE (OF GENERALIZATION) SIZES
+             ---------------------------------------------------------- -----------------------------------------------------------
+                                                VARIANCE COMPONENTS                                        VARIANCE COMPONENTS
+               VARIANCE     FINITE   D STUDY      FOR MEAN SCORES         VARIANCE     FINITE   D STUDY      FOR MEAN SCORES
+              COMPONENTS   UNIVERSE SAMPLING --------------------------  COMPONENTS   UNIVERSE SAMPLING ---------------------------
+              FOR SINGLE     COR-     FRE-                   STANDARD    FOR SINGLE     COR-     FRE-                   STANDARD
+ EFFECT      OBSERVATIONS  RECTIONS QUENCIES   ESTIMATES      ERRORS    OBSERVATIONS  RECTIONS QUENCIES   ESTIMATES      ERRORS
+ ----------------------------------------------------------------------------------------------------------------------------------
+ P              0.47315     1.0000        1     0.47315       0.38558      0.47315     1.0000        1     0.47315       0.38558   
+ T              0.32515     1.0000        3     0.10838       0.14600      0.32515     1.0000        3     0.10838       0.14600   
+ R:T            0.64753     1.0000       12     0.05396       0.03162      0.64753     1.0000       12     0.05396       0.03162   
+ PT             0.55957     1.0000        3     0.18652       0.12554      0.55957     1.0000        3     0.18652       0.12554   
+ PR:T           2.38025     1.0000       12     0.19835       0.03079      2.38025     1.0000       12     0.19835       0.03079   
+ ----------------------------------------------------------------------------------------------------------------------------------
+            QFM = QUADRATIC FORM
+
+ ----------------------------------------------------------------------------------------------------------------------------------
+
+
+                                                    STANDARD
+                                          STANDARD  ERROR OF
+                                VARIANCE DEVIATION  VARIANCE
+
+              UNIVERSE SCORE     0.47315   0.68786   0.38558
+     EXPECTED OBSERVED SCORE     0.85802   0.92630   0.36586
+            LOWER CASE DELTA     0.38488   0.62038   0.12171          GENERALIZABILITY COEFFICIENT =  0.55144  ( 1.22935)
+            UPPER CASE DELTA     0.54722   0.73974   0.17935                                   PHI =  0.46370  ( 0.86464)
+                        MEAN     0.24815   0.49814
+ ----------------------------------------------------------------------------------------------------------------------------------
+
+                  DBAR =  4.750000                                    PHI (LAMBDA =    DBAR) =   0.29137 (  0.41117)
+           PHI (LAMBDA =  4.0000) =   0.59001 (  1.43909)
+ ----------------------------------------------------------------------------------------------------------------------------------
+        NOTE:  SIGNAL/NOISE RATIOS ARE IN PARENTHESES
+   GENOVA  VERSION 3.1                                                                                                PAGE      11
+          D STUDY                                    B4_Trandom observed sizes                      
+
+                                                   D STUDY DESIGN NUMBER 001-001                    
+
+
+         VARIANCE - COVARIANCE MATRIX FOR ESTIMATED VARIANCE COMPONENTS (FOR MEAN SCORES) IN UNIVERSE OF GENERALIZATION (W)
+
+
+                  P             T             R:T           PT            PR:T                                                    
+
+ P                0.1486687
+ T                0.0014813     0.0213148
+ R:T              0.0000000    -0.0009996     0.0009996
+ PT              -0.0148130    -0.0015761     0.0000948     0.0157611
+ PR:T             0.0000000     0.0000948    -0.0000948    -0.0009481     0.0009481
+   GENOVA  VERSION 3.1                                                                                                PAGE      12
+                                                     CONTROL CARD INPUT LISTING
+
+
+   COLUMN   11111111112222222222333333333344444444445555555555666666666677777777778
+   12345678901234567890123456789012345678901234567890123456789012345678901234567890
+   FINISH                                                                          
